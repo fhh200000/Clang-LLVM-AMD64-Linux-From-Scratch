@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.5.4"
+export SOURCE_VERSION="2.6.2"
 export SOURCE_NAME=libtool-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,12 +15,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	rm -fv /usr/lib/libltdl.a
 	return $ret

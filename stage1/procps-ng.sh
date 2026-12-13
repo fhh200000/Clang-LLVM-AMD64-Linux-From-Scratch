@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="4.0.6"
+export SOURCE_VERSION="4.0.7"
 export SOURCE_NAME=procps-ng-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -21,12 +21,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

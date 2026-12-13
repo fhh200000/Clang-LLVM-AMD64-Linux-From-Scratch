@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="12.4"
+export SOURCE_VERSION="13.1"
 export SOURCE_NAME=skeleton-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

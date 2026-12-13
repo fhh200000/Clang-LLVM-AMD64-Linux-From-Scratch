@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.6.1"
+export SOURCE_VERSION="4.0.1"
 export SOURCE_NAME=openssl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -20,13 +20,13 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
 	sed -i '/INSTALL_LIBS/s/libcrypto.a libssl.a//' Makefile
-        make MANSUFFIX=ssl DESTDIR=$LFS install
+	make MANSUFFIX=ssl DESTDIR=$LFS install
 	ret=$?
 	mv -v ${LFS}/usr/share/doc/openssl ${LFS}/usr/share/doc/${SOURCE_NAME}
 	return $ret

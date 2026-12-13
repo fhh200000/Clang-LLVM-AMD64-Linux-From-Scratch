@@ -24,7 +24,7 @@ prebuild() {
 
 install() {
 	pushd ..
-        DESTDIR=${LFS} make prefix=/usr install
+	DESTDIR=${LFS} make prefix=/usr install
 	ret=$?
 	popd
 	return $ret

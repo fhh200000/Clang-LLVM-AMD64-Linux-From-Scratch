@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="4.19.3"
+export SOURCE_VERSION="4.20.2"
 export SOURCE_NAME=shadow-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -12,7 +12,6 @@ download() {
 prebuild() {
 	pushd ..
 	sed -i 's/groups$(EXEEXT) //' src/Makefile.in
-	find man -name Makefile.in -exec sed -i 's/groups\.1 / /'   {} \;
 	find man -name Makefile.in -exec sed -i 's/getspnam\.3 / /' {} \;
 	find man -name Makefile.in -exec sed -i 's/passwd\.5 / /'   {} \;
 	sed -e 's:#ENCRYPT_METHOD DES:ENCRYPT_METHOD YESCRYPT:' \

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.3.2"
+export SOURCE_VERSION="5.4.1"
 export SOURCE_NAME=gawk-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -19,12 +19,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	return $ret
 }

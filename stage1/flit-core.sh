@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.12.0"
+export SOURCE_VERSION="4.0.2"
 export SOURCE_NAME=flit_core-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

@@ -22,7 +22,7 @@ build() {
 }
 
 install() {
-        ninja install
+	ninja install
 	ret=$?
 	return $ret
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.94"
+export SOURCE_VERSION="1.97_01"
 export SOURCE_NAME=Net-SSLeay-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -19,7 +19,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret

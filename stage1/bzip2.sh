@@ -29,7 +29,7 @@ build() {
 
 install() {
 	pushd ..
-        make  PREFIX=/usr install
+	make  PREFIX=/usr install
 	ret=$?
 	cp -av libbz2.so.* /usr/lib
 	ln -sv libbz2.so.1.0.8 /usr/lib/libbz2.so

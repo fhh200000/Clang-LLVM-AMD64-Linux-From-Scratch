@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.15.1"
+export SOURCE_VERSION="2.15.4"
 export SOURCE_NAME=libxml2-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,12 +15,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	sed "s/--static/--shared/" -i /usr/bin/xml2-config
 	return $ret

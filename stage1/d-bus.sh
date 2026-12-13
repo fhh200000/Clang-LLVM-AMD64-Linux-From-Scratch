@@ -15,12 +15,12 @@ prebuild() {
 }
 
 build() {
-        ninja -j$(nproc)
+	ninja -j$(nproc)
 	return $?
 }
 
 install() {
-        ninja install
+	ninja install
 	ret=$?
 	ln -sfv /etc/machine-id /var/lib/dbus
 	return $ret

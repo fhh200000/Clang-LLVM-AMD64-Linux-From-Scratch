@@ -3,9 +3,9 @@ export SOURCE_NAME=efivar-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/rhboot/efivar/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/rhboot/efivar/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
-	wget  https://www.linuxfromscratch.org/patches/blfs/13.0/efivar-39-upstream_fixes-1.patch
+	wget  https://www.linuxfromscratch.org/patches/blfs/13.1/efivar-39-upstream_fixes-1.patch
 }
 
 prebuild() {

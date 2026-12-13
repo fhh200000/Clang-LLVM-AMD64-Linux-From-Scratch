@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.3.2"
+export SOURCE_VERSION="2.4.0"
 export SOURCE_NAME=acl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -17,12 +17,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

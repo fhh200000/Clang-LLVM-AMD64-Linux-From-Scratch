@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="9.2.0078"
+export SOURCE_VERSION="9.2.1025"
 export SOURCE_NAME=vim-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -20,7 +20,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret

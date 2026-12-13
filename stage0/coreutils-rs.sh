@@ -1,12 +1,12 @@
 #!/bin/bash
 
-export SOURCE_VERSION=0.8.0
+export SOURCE_VERSION=0.13.0
 export SOURCE_NAME=coreutils-rs-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
 	wget https://github.com/uutils/coreutils/archive/refs/tags/${SOURCE_VERSION}.tar.gz -O ${SOURCE_NAME}.tar.gz
-        tar -xf ${SOURCE_NAME}.tar.gz
+	tar -xf ${SOURCE_NAME}.tar.gz
 	mv coreutils-${SOURCE_VERSION} ${SOURCE_NAME}
 	return 0
 }
@@ -17,7 +17,7 @@ prebuild() {
 
 build() {
 	pushd ..
-	RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --release --features unix
+	cargo build --release --features unix
 	ret=$?
 	popd
 	return $ret

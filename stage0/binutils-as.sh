@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.46.0"
+export SOURCE_VERSION="2.47"
 export SOURCE_NAME=binutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -26,12 +26,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
 	cp -fiv gas/as-new $LFS/usr/bin/as
-        return $?
+	return $?
 }
 

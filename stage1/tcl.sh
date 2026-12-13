@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="8.6.17"
+export SOURCE_VERSION="8.6.18"
 export SOURCE_NAME=tcl${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -18,7 +18,7 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	sed -e "s|$SRCDIR/unix|/usr/lib|" \
 		-e "s|$SRCDIR|/usr/include|"  \
@@ -39,7 +39,7 @@ build() {
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	chmod 644 /usr/lib/libtclstub8.6.a
 	chmod -v u+w /usr/lib/libtcl8.6.so

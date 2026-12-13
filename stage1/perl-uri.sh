@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.34"
+export SOURCE_VERSION="5.40"
 export SOURCE_NAME=URI-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -19,7 +19,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret

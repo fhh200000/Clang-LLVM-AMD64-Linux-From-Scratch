@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.42.0"
+export SOURCE_VERSION="5.44.0"
 export SOURCE_NAME=perl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -16,12 +16,12 @@ prebuild() {
 	sh Configure -des                                         \
 		-D prefix=/usr                                \
 		-D vendorprefix=/usr                          \
-		-D privlib=/usr/lib/perl5/5.42/core_perl      \
-		-D archlib=/usr/lib/perl5/5.42/core_perl      \
-		-D sitelib=/usr/lib/perl5/5.42/site_perl      \
-		-D sitearch=/usr/lib/perl5/5.42/site_perl     \
-		-D vendorlib=/usr/lib/perl5/5.42/vendor_perl  \
-		-D vendorarch=/usr/lib/perl5/5.42/vendor_perl \
+		-D privlib=/usr/lib/perl5/5.44/core_perl      \
+		-D archlib=/usr/lib/perl5/5.44/core_perl      \
+		-D sitelib=/usr/lib/perl5/5.44/site_perl      \
+		-D sitearch=/usr/lib/perl5/5.44/site_perl     \
+		-D vendorlib=/usr/lib/perl5/5.44/vendor_perl  \
+		-D vendorarch=/usr/lib/perl5/5.44/vendor_perl \
 		-D man1dir=/usr/share/man/man1                \
 		-D man3dir=/usr/share/man/man3                \
 		-D pager="/usr/bin/less -isR"                 \
@@ -34,7 +34,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret

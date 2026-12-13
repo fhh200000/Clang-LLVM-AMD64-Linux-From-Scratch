@@ -17,12 +17,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	ln -sv flex   /usr/bin/lex
 	ln -sv flex.1 /usr/share/man/man1/lex.1

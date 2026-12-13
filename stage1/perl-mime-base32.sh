@@ -19,7 +19,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret

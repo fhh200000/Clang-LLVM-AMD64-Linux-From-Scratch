@@ -1,0 +1,12 @@
+diff -r -u -d org/src/roff/troff/env.cpp fix/src/roff/troff/env.cpp
+--- org/src/roff/troff/env.cpp	2026-03-14 07:25:55.000000000 +0000
++++ fix/src/roff/troff/env.cpp	2026-12-13 02:52:32.260598850 +0000
+@@ -27,7 +27,7 @@
+ 
+ #include <vector>
+ #include <algorithm> // find()
+-
++#include <cstdlib>
+ #include "troff.h"
+ #include "dictionary.h"
+ #include "hvunits.h"

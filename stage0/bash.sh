@@ -5,8 +5,8 @@ export SOURCE_NAME=bash-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://ftp.gnu.org/gnu/bash/${SOURCE_NAME}.tar.gz
-        tar -xf ${SOURCE_NAME}.tar.gz
+	wget https://ftp.gnu.org/gnu/bash/${SOURCE_NAME}.tar.gz
+	tar -xf ${SOURCE_NAME}.tar.gz
 	return 0
 }
 
@@ -18,15 +18,15 @@ prebuild() {
 		../configure --prefix=/usr            \
 		--build=$(sh ../support/config.guess) \
 		--host=$LFS_TGT                       \
-		--without-bash-malloc gl_cv_c_bool=y
+		--without-bash-malloc --docdir=/usr/share/doc/bash-5.3 gl_cv_c_bool=y
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 }
 
 install() {
-        make DESTDIR=$LFS install
-        ln -sv bash $LFS/bin/sh
+	make DESTDIR=$LFS install
+	ln -sv bash $LFS/bin/sh
 }
 

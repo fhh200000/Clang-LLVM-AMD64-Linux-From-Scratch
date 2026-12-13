@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="78.2"
+export SOURCE_VERSION="79.1"
 export SOURCE_NAME="icu/source"
 export SCRIPT_DIR=$(pwd)
 
@@ -21,12 +21,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	if [ -f "LIBUNWIND_COPIED" ]; then
 		rm /usr/lib/libunwind.so.1

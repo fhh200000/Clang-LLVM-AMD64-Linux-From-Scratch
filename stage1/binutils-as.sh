@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.46.0"
+export SOURCE_VERSION="2.47"
 export SOURCE_NAME=binutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -27,12 +27,12 @@ prebuild() {
 }
 
 build() {
-        make tooldir=/usr -j$(nproc)
+	make tooldir=/usr -j$(nproc)
 	return $?
 }
 
 install() {
 	cp -fv gas/as-new /usr/bin/as
-        return $?
+	return $?
 }
 

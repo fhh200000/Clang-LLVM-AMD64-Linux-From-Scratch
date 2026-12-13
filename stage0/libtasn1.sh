@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="4.20.0"
+export SOURCE_VERSION="4.21.0"
 export SOURCE_NAME=libtasn1-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -16,12 +16,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	return $ret
 }

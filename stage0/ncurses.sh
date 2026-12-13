@@ -1,12 +1,12 @@
 #!/bin/bash
 
-export SOURCE_VERSION=6.6-20260314
+export SOURCE_VERSION=6.6
 export SOURCE_NAME=ncurses-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://invisible-mirror.net/archives/ncurses/current/${SOURCE_NAME}.tgz
-        tar -xf ${SOURCE_NAME}.tgz
+	wget https://ftp.gnu.org/gnu/ncurses/${SOURCE_NAME}.tar.gz
+	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
 prebuild() {
@@ -26,11 +26,11 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ln -sv libncursesw.so $LFS/usr/lib/libncurses.so
 	sed -e 's/^#if.*XOPEN.*$/#if 1/' \
 		-i $LFS/usr/include/curses.h

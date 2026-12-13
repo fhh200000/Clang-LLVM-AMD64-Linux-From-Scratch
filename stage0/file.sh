@@ -10,6 +10,15 @@ download() {
 }
 
 prebuild() {
+	mkdir ../build
+	pushd ../build
+	CC=clang CXX=clang++  ../configure --disable-bzlib      \
+				--disable-libseccomp \
+				--disable-xzlib      \
+				--disable-zlib
+	make
+	popd
+
 	CC="clang --sysroot=$LFS" CXX="clang++ --sysroot=$LFS" \
 		../configure --prefix=/usr                \
 		--host=$LFS_TGT              \
@@ -18,12 +27,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc) FILE_COMPILE=$(pwd)/../build/src/file
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	rm -v $LFS/usr/lib/libmagic.la
 	return $ret

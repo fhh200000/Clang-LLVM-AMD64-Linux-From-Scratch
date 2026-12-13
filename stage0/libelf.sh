@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.193"
+export SOURCE_VERSION="0.195"
 export SOURCE_NAME=elfutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -18,14 +18,14 @@ prebuild() {
 }
 
 build() {
-        make -C lib -j$(nproc)
+	make -C lib -j$(nproc)
 	make -C libelf -j$(nproc)
 	# Ignore build result because it seems there is no way to bypass
 	return 0 
 }
 
 install() {
-        make DESTDIR=$LFS -C libelf install
+	make DESTDIR=$LFS -C libelf install
 	ret=$?
 	$(which install) -vm644 config/libelf.pc ${LFS}/usr/lib/pkgconfig
 	rm -v $LFS/usr/lib/libelf.a

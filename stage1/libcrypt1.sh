@@ -10,6 +10,7 @@ download() {
 }
 
 prebuild() {
+	sed -i '/strchr/s/const//' ../lib/crypt-{sm3,gost}-yescrypt.c
 	LDFLAGS="-Wl,--undefined-version" ../configure --prefix=/usr                \
 		--enable-hashes=strong,glibc \
 		--enable-obsolete-api=glibc     \

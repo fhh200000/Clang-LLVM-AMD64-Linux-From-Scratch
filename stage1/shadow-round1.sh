@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="4.19.3"
+export SOURCE_VERSION="4.20.2"
 export SOURCE_NAME=shadow-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -17,7 +17,7 @@ prebuild() {
 	find man -name Makefile.in -exec sed -i 's/passwd\.5 / /'   {} \;
 	sed -e 's:#ENCRYPT_METHOD DES:ENCRYPT_METHOD YESCRYPT:' \
 		-e 's:/var/spool/mail:/var/mail:'                   \
-		-e 's@PATH=.\+@PATH=/usr/bin@g'   \
+		-e '/PATH=/{s@/sbin:@@;s@/bin:@@}'   \
 		-i etc/login.defs
 	popd
 	touch /usr/bin/passwd
@@ -41,8 +41,12 @@ install() {
 	make exec_prefix=/usr install
 	ret=$?
 	make -C man install-man
+	pwconv
+	grpconv
 	mkdir -p /etc/default
 	useradd -D --gid 999
+	sed -i '/MAIL/s/yes/no/' /etc/default/useradd
+	touch /etc/sub{u,g}id
 	return $ret
 }
 

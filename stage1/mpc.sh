@@ -1,12 +1,12 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.3.1"
+export SOURCE_VERSION="1.4.1"
 export SOURCE_NAME=mpc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-	wget https://ftp.gnu.org/gnu/mpc/${SOURCE_NAME}.tar.gz
-	tar -xf ${SOURCE_NAME}.tar.gz
+	wget https://ftp.gnu.org/gnu/mpc/${SOURCE_NAME}.tar.xz
+	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
@@ -17,13 +17,13 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
 	make check -j$(nproc)
-        make install
+	make install
 	ret=$?
 	return $ret
 }

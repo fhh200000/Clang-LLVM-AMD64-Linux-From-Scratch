@@ -7,11 +7,6 @@ export SCRIPT_DIR=$(pwd)
 download() {
 	wget https://github.com/thkukuk/libnsl/releases/download/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
-	#pushd ${SOURCE_NAME}
-	#rm -rf config.guess config.sub
-	#wget "https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess" -O config.guess
-	#wget "https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub"  -O config.sub
-	#popd
 }
 
 prebuild() {
@@ -21,12 +16,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

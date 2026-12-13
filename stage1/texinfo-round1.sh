@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="7.2"
+export SOURCE_VERSION="7.3"
 export SOURCE_NAME=texinfo-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,7 +15,7 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 

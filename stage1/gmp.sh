@@ -22,13 +22,13 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
 	make check -j$(nproc)
-        make install
+	make install
 	ret=$?
 	return $ret
 }

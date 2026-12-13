@@ -1,13 +1,13 @@
 #!/bin/bash
 
-export SOURCE_VERSION=22.1.5
+export SOURCE_VERSION=23.1.0
 
 export SOURCE_NAME=llvm-project-${SOURCE_VERSION}.src
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/llvm/llvm-project/releases/download/llvmorg-${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
-        tar -xf ${SOURCE_NAME}.tar.xz
+	wget https://github.com/llvm/llvm-project/releases/download/llvmorg-${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
+	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
@@ -57,7 +57,7 @@ install() {
 	# There seems to be no way to remove libatomic here.
 	patchelf --remove-needed libatomic.so.1 ${LFS}/usr/lib/libc++.so.1.0
 	rm -v $LFS/usr/lib/libgcc.a
-	ln -sfv clang/22/lib/x86_64-unknown-linux-gnu/libclang_rt.builtins.a $LFS/usr/lib/libgcc.a
+	ln -sfv clang/23/lib/x86_64-unknown-linux-gnu/libclang_rt.builtins.a $LFS/usr/lib/libgcc.a
 	return $ret
 }
 

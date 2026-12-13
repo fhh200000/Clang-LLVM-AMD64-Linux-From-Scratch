@@ -10,6 +10,7 @@ download() {
 }
 
 prebuild() {
+	sed '/mktemp/s/-t //' -i ../make-ca
 	return 0
 }
 
@@ -19,7 +20,7 @@ build() {
 
 install() {
 	pushd ..
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	$(which install) -vdm755 ${LFS}/etc/ssl/local
 	popd

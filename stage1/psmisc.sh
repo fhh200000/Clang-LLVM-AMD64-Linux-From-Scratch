@@ -19,7 +19,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret
@@ -27,7 +27,7 @@ build() {
 
 install() {
 	pushd ..
-        make install
+	make install
 	ret=$?
 	make distclean
 	popd

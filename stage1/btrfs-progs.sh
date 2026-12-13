@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="6.19"
+export SOURCE_VERSION="7.1"
 export SOURCE_NAME=btrfs-progs-v${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -21,7 +21,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        make -j$(nproc)
+	make -j$(nproc)
 	ret=$?
 	popd
 	return $ret
@@ -29,7 +29,7 @@ build() {
 
 install() {
 	pushd ..
-        make install
+	make install
 	ret=$?
 	popd
 	return $ret

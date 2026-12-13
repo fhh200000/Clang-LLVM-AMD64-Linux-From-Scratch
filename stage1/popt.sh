@@ -3,7 +3,7 @@ export SOURCE_NAME=popt-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/${SOURCE_NAME}.tar.gz
+	wget https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

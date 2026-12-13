@@ -1,20 +1,19 @@
 #!/bin/bash
 
-export SOURCE_VERSION=2.43
+export SOURCE_VERSION=2.44
 export SOURCE_NAME=glibc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
 	wget https://ftp.gnu.org/gnu/glibc/${SOURCE_NAME}.tar.xz
-	wget https://www.linuxfromscratch.org/patches/lfs/12.4/glibc-2.42-fhs-1.patch
+	wget https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch
 	tar -xf ${SOURCE_NAME}.tar.xz
-	wget https://www.iana.org/time-zones/repository/releases/tzdata2025c.tar.gz
+	wget https://www.iana.org/time-zones/repository/releases/tzdata2026c.tar.gz
 }
 
 prebuild() {
 	pushd ..
-	patch -Np1 -i ../glibc-2.42-fhs-1.patch
-	patch -Np1 -i ${SCRIPT_DIR}/glibc-add-sfp_handle_exceptions.patch
+	patch -Np1 -i ../glibc-fhs-1.patch
 	patch -Np1 -i ${SCRIPT_DIR}/glibc-use-clang-rt.patch
 	ret=$?
 	popd
@@ -63,13 +62,13 @@ install() {
 	# End /etc/nsswitch.conf
 	EOF
 
-	tar -xf ../../tzdata2025c.tar.gz
+	tar -xf ../../tzdata2026c.tar.gz
 
 	ZONEINFO=/usr/share/zoneinfo
 	mkdir -pv $ZONEINFO/{posix,right}
 
 	for tz in etcetera southamerica northamerica europe africa antarctica  \
-          	asia australasia backward; do
+		asia australasia backward; do
     		zic -L /dev/null   -d $ZONEINFO       ${tz}
     		zic -L /dev/null   -d $ZONEINFO/posix ${tz}
     		zic -L leapseconds -d $ZONEINFO/right ${tz}

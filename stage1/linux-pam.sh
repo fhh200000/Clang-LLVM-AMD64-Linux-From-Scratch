@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.7.2"
+export SOURCE_VERSION="1.7.4"
 export SOURCE_NAME=Linux-PAM-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -13,18 +13,18 @@ prebuild() {
 	meson setup ..        \
 		--prefix=/usr       \
 		--buildtype=release \
-		-D docdir=/usr/share/doc/Linux-PAM-1.7.2 \
+		-D docdir=/usr/share/doc/${SOURCE_NAME} \
 		-D docs=disabled
 	return $?
 }
 
 build() {
-        ninja -j$(nproc)
+	ninja -j$(nproc)
 	return $?
 }
 
 install() {
-        ninja install
+	ninja install
 	ret=$?
 	chmod -v 4755 /usr/sbin/unix_chkpwd
 	/usr/bin/install -vdm755 /etc/pam.d

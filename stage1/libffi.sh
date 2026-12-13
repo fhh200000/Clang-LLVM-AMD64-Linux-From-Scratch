@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.5.2"
+export SOURCE_VERSION="3.8.0"
 export SOURCE_NAME=libffi-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -16,12 +16,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

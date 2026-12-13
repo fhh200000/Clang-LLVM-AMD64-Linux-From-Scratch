@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="259.1"
+export SOURCE_VERSION="261.2"
 export SOURCE_NAME=systemd-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -35,12 +35,12 @@ prebuild() {
 }
 
 build() {
-        ninja -j$(nproc)
+	ninja
 	return $?
 }
 
 install() {
-        ninja install
+	ninja install
 	ret=$?
 	systemd-machine-id-setup
 	systemctl preset-all

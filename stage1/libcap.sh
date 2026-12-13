@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.77"
+export SOURCE_VERSION="2.78"
 export SOURCE_NAME=libcap-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,7 +15,7 @@ prebuild() {
 
 build() {
 	pushd ..
-        CC=cc CXX=c++ make -C pam_cap -j$(nproc) prefix=/usr lib=lib
+	CC=cc CXX=c++ make -C pam_cap -j$(nproc) prefix=/usr lib=lib
 	popd
 	return $?
 }

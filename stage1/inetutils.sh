@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.7"
+export SOURCE_VERSION="2.8"
 export SOURCE_NAME=inetutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -25,12 +25,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

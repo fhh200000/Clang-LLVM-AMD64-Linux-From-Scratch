@@ -6,7 +6,7 @@ export SCRIPT_DIR=$(pwd)
 
 download() {
 	wget https://prdownloads.sourceforge.net/expect/${SOURCE_NAME}.tar.gz
-	wget https://www.linuxfromscratch.org/patches/lfs/12.4/expect-5.45.4-gcc15-1.patch
+	wget https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
@@ -24,12 +24,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	ln -svf expect5.45.4/libexpect5.45.4.so /usr/lib
 	return $ret

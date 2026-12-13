@@ -1,0 +1,11 @@
+diff -r -u -d org/include/isl/cpp.h fix/include/isl/cpp.h
+--- org/include/isl/cpp.h	2026-07-05 11:49:30.000000000 +0000
++++ fix/include/isl/cpp.h	2026-12-13 01:28:54.926386039 +0000
+@@ -17,6 +17,7 @@
+ #include <stdexcept>
+ #include <string>
+ #include <type_traits>
++#include <future>
+ 
+ #if __cplusplus >= 201703L
+ #include <any>

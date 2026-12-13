@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.3.7"
+export SOURCE_VERSION="1.3.8"
 export SOURCE_NAME=libtirpc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -10,19 +10,19 @@ download() {
 }
 
 prebuild() {
-	../configure --prefix=/usr     \
+	LDFLAGS="-Wl,--undefined-version" ../configure --prefix=/usr     \
 		--sysconfdir=/etc \
 		--disable-static  \
 		--disable-gssapi
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2025.89"
+export SOURCE_VERSION="2026.95"
 export SOURCE_NAME=dropbear-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,12 +15,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

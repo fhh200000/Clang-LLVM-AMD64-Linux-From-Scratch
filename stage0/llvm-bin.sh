@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION=22.1.5
+export SOURCE_VERSION=23.1.0
 export SOURCE_NAME=llvm-project-${SOURCE_VERSION}.src
 export SCRIPT_DIR=$(pwd)
 
@@ -13,6 +13,10 @@ prebuild() {
 	# We must remove all LLVM binaries existing in $LFS. Otherwise the build will fail.
 	rm -rf $LFS/bin/llvm-*
 
+	mkdir -pv $LFS/etc/clang &&
+	for i in clang clang++; do
+		echo -fstack-protector-strong > $LFS/etc/clang/$i.cfg
+	done
 	ln -s $(which clang) cc
 	ln -s $(which clang++) c++
 	PATH=$(pwd):$PATH  CC="clang -rtlib=compiler-rt --sysroot=${LFS} -Wno-unused-command-line-argument" CXX="clang++ -rtlib=compiler-rt -stdlib=libc++ --sysroot=${LFS} -Wno-unused-command-line-argument" cmake \

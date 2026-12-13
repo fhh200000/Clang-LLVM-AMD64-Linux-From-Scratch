@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.27"
+export SOURCE_VERSION="0.28"
 export SOURCE_NAME=isl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -10,6 +10,9 @@ download() {
 }
 
 prebuild() {
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/isl-fix-clang-build.patch
+	popd
 	../configure --prefix=/usr        \
 		--disable-static     \
 		--docdir=/usr/share/doc/${SOURCE_NAME}
@@ -17,13 +20,13 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
 	make check -j$(nproc)
-        make install
+	make install
 	ret=$?
 	mkdir -pv /usr/share/gdb/auto-load/usr/lib
 	mv -v /usr/lib/libisl*gdb.py /usr/share/gdb/auto-load/usr/lib

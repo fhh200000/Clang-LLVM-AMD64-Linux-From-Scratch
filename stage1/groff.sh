@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.23.0"
+export SOURCE_VERSION="1.24.1"
 export SOURCE_NAME=groff-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -10,17 +10,20 @@ download() {
 }
 
 prebuild() {
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/groff-fix-clang-build.patch
+	popd
 	PAGE=A4 ../configure --prefix=/usr 
 	return $?
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	return $ret
 }

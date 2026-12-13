@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.25.5"
+export SOURCE_VERSION="0.26.6"
 export SOURCE_NAME=p11-kit-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -22,23 +22,24 @@ prebuild() {
 	popd
 	CC="clang --sysroot=${LFS}" CXX="clang++ --sysroot=${LFS}" \
 		meson setup ..            \
-		--prefix=/usr       \
-		--buildtype=release \
-		-D trust_paths=/etc/pki/anchors \
-		-D systemd=disabled
+			--prefix=/usr       \
+			--buildtype=release \
+			-D trust_paths=/etc/pki/anchors \
+			-D systemd=disabled
 	return $?
 }
 
 build() {
-        ninja
+	ninja
 	return $?
 }
 
 install() {
-        DESTDIR=$LFS ninja install
+	DESTDIR=$LFS ninja install
 	ret=$?
 	ln -sfv /usr/libexec/p11-kit/trust-extract-compat \
-	${LFS}/usr/bin/update-ca-certificates	
+		${LFS}/usr/bin/update-ca-certificates
+	ln -sfv ./pkcs11/p11-kit-trust.so ${LFS}/usr/lib/libnssckbi.so
 	return $ret
 }
 

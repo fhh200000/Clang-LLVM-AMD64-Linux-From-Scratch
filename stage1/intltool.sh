@@ -16,12 +16,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make install
+	make install
 	ret=$?
 	/usr/bin/install -v -Dm644 doc/I18N-HOWTO /usr/share/doc/${SOURCE_NAME}/I18N-HOWTO
 	return $ret

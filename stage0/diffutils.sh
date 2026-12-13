@@ -6,7 +6,7 @@ export SCRIPT_DIR=$(pwd)
 
 download() {
 	wget https://ftp.gnu.org/gnu/diffutils/${SOURCE_NAME}.tar.xz
-        tar -xf ${SOURCE_NAME}.tar.xz
+	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
@@ -19,12 +19,12 @@ prebuild() {
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	return $?
 }
 

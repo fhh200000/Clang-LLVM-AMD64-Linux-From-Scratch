@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.32"
+export SOURCE_VERSION="0.33"
 export SOURCE_NAME=pyelftools-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

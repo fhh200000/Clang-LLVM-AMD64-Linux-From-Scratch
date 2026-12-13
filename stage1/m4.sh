@@ -3,7 +3,7 @@ export SOURCE_NAME=m4-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://ftp.gnu.org/gnu/m4/${SOURCE_NAME}.tar.xz
+	wget https://ftp.gnu.org/gnu/m4/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

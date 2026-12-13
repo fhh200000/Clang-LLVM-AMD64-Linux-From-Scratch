@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.8.2"
+export SOURCE_VERSION="5.8.3"
 export SOURCE_NAME=xz-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -15,17 +15,17 @@ prebuild() {
 		--host=$LFS_TGT              \
 		--build=$(../build-aux/config.guess)  \
 		--disable-static     \
-		--docdir=/usr/share/doc/xz-5.8.1
+		--docdir=/usr/share/doc/xz-${SOURCE_VERSION}
 	return $?
 }
 
 build() {
-        make -j$(nproc)
+	make -j$(nproc)
 	return $?
 }
 
 install() {
-        make DESTDIR=$LFS install
+	make DESTDIR=$LFS install
 	ret=$?
 	rm -v $LFS/usr/lib/liblzma.la
 	return $ret
