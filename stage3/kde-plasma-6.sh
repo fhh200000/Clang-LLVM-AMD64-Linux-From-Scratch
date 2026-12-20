@@ -277,6 +277,7 @@ session    required   pam_env.so
 
 EOF
 	systemctl enable plasmalogin
+	sed -i 's/--xwayland//g' /usr/lib/systemd/user/plasma-kwin_wayland.service
 	return 0
 }
 
