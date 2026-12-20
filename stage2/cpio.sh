@@ -3,7 +3,7 @@ export SOURCE_NAME=cpio-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://ftpmirror.gnu.org/cpio/${SOURCE_NAME}.tar.bz2
+	wget https://ftpmirror.gnu.org/cpio/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

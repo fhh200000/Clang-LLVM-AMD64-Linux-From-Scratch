@@ -3,7 +3,7 @@ export SOURCE_NAME=lzo-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.oberhumer.com/opensource/lzo/download/${SOURCE_NAME}.tar.gz
+	wget https://www.oberhumer.com/opensource/lzo/download/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

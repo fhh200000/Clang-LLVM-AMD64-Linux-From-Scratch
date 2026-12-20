@@ -1,0 +1,35 @@
+diff -r -u -d org/configure fix/configure
+--- org/configure	2026-12-09 12:07:08.000000000 +0000
++++ fix/configure	2026-12-16 22:22:57.927884485 +0000
+@@ -8592,7 +8592,7 @@
+           OCR_DEVS="\$(DD)ocr.dev \$(DD)hocr.dev \$(DD)pdfocr8.dev \$(DD)pdfocr24.dev \$(DD)pdfocr32.dev"
+           LEPTONICAINCLUDE="include \$(GLSRCDIR)/leptonica.mak"
+           TESSERACTINCLUDE="include \$(GLSRCDIR)/tesseract.mak"
+-          TESSERACT_LIBS="-lstdc++"
++          TESSERACT_LIBS="-lc++ -lc++abi"
+         else
+           OCR_DEVS_WARNING_LINE1="OCR devices disabled due to missing or incompatible C++ compiler or supporting libraries"
+         fi
+@@ -9064,8 +9064,8 @@
+           { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+ printf "%s\n" "yes" >&6; }
+           # A little naff: because we ultimately link through CC (rather than CXX)
+-          # we have to explicitly add -lstdc++
+-          TESSERACT_LIBS="`$PKGCONFIG --libs tesseract lept` -lstdc++"
++          # we have to explicitly add -lc++ -lc++abi
++          TESSERACT_LIBS="`$PKGCONFIG --libs tesseract lept` -lc++ -lc++abi"
+           TESS_CXXFLAGS="$TESS_CXXFLAGS `$PKGCONFIG --cflags tesseract lept`"
+           OCR_VERSION=1
+           OCR_SHARED=1
+diff -r -u -d org/tesseract/src/arch/simddetect.cpp fix/tesseract/src/arch/simddetect.cpp
+--- org/tesseract/src/arch/simddetect.cpp	2026-12-16 22:27:59.212771712 +0000
++++ fix/tesseract/src/arch/simddetect.cpp	2026-12-09 12:07:09.000000000 +0000
+@@ -24,7 +24,7 @@
+ #include "params.h"        // for STRING_VAR
+ #include "simddetect.h"
+ #include "tprintf.h" // for tprintf
+-
++#include <stdlib.h>
+ #if !defined(__clang__) && defined(__GNUC__) && (__GNUC__ < 12)
+ // The GNU compiler g++ fails to compile with the Accelerate framework
+ // (tested with versions 10 and 11), so unconditionally disable it.

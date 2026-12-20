@@ -1,0 +1,11 @@
+diff -r -u -d org/xsltproc/xsltproc.c fix/xsltproc/xsltproc.c
+--- org/xsltproc/xsltproc.c	2025-11-30 06:59:31.000000000 +0000
++++ fix/xsltproc/xsltproc.c	2026-12-16 00:08:24.197380579 +0000
+@@ -656,6 +656,7 @@
+             catalogs = getenv("SGML_CATALOG_FILES");
+             if (catalogs == NULL) {
+                 fprintf(stderr, "Variable $SGML_CATALOG_FILES not set\n");
++                xmlLoadCatalogs("/etc/xml/catalog");
+             } else {
+                 xmlLoadCatalogs(catalogs);
+             }

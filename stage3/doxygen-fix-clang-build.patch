@@ -1,0 +1,22 @@
+diff -r -u -d org/deps/spdlog/include/spdlog/fmt/bundled/format.h fix/deps/spdlog/include/spdlog/fmt/bundled/format.h
+--- org/deps/spdlog/include/spdlog/fmt/bundled/format.h	2026-12-19 05:53:18.374387332 +0000
++++ fix/deps/spdlog/include/spdlog/fmt/bundled/format.h	2026-08-13 11:44:36.000000000 +0000
+@@ -40,6 +40,7 @@
+ 
+ #include "base.h"
+ 
++#include <cstdlib>
+ #ifndef FMT_MODULE
+ #  include <cmath>    // std::signbit
+ #  include <cstddef>  // std::byte
+diff -r -u -d org/deps/spdlog/include/spdlog/fmt/bundled/format.h fix/deps/spdlog/include/spdlog/fmt/bundled/format.h
+--- org/deps/fmt/include/fmt/format.h	2026-12-19 05:53:18.374387332 +0000
++++ fix/deps/fmt/include/fmt/format.h	2026-08-13 11:44:36.000000000 +0000
+@@ -40,6 +40,7 @@
+ 
+ #include "base.h"
+ 
++#include <cstdlib>
+ #ifndef FMT_MODULE
+ #  include <cmath>    // std::signbit
+ #  include <cstddef>  // std::byte

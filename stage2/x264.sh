@@ -3,7 +3,7 @@ export SOURCE_NAME=x264-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget  https://anduin.linuxfromscratch.org/BLFS/x264/${SOURCE_NAME}.tar.xz
+	wget  https://anduin.linuxfromscratch.org/BLFS/x264/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

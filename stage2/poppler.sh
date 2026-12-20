@@ -1,9 +1,9 @@
-export SOURCE_VERSION=26.02.0
+export SOURCE_VERSION=26.12.0
 export SOURCE_NAME=poppler-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://poppler.freedesktop.org/${SOURCE_NAME}.tar.xz
+	wget https://poppler.freedesktop.org/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 	wget https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz
 }

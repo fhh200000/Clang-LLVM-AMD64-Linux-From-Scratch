@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="10.2p1"
+export SOURCE_VERSION="10.6p2"
 export SOURCE_NAME=openssh-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -19,11 +19,11 @@ prebuild() {
 		-s /bin/false     \
 		-u 50 sshd
 	../configure --prefix=/usr                            \
-            --sysconfdir=/etc/ssh                    \
-            --with-privsep-path=/var/lib/sshd        \
-            --with-default-path=/usr/bin             \
-            --with-superuser-path=/usr/bin           \
-            --with-pid-dir=/run \
+	--sysconfdir=/etc/ssh                    \
+	--with-privsep-path=/var/lib/sshd        \
+	--with-default-path=/usr/bin             \
+	--with-superuser-path=/usr/bin           \
+	--with-pid-dir=/run \
 	    --with-libedit    \
 	    --with-pam       \
 	    --with-kerberos5=/usr

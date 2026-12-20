@@ -4,7 +4,7 @@ Scripts to build Clang/LLVM-based (No GCC at all) LFS on AMD64.
 | Package name | Package version |
 | ----- | ----- |
 | LFS | 13.1 Systemd version |
-| BLFS | r13.1-835 Systemd version |
+| BLFS | r13.1-885 Systemd version |
 | LLVM | 23.1.0 |
 | Glibc | 2.44 |
 | zlib-ng | 2.3.3 |

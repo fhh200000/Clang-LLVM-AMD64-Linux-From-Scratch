@@ -3,13 +3,13 @@ export SOURCE_NAME=xmlto-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://pagure.io/xmlto/archive/0.0.29/${SOURCE_NAME}.tar.gz
+	wget https://anduin.linuxfromscratch.org/BLFS/xmlto/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
 prebuild() {
 	pushd ..
-	#autoreconf -fiv
+	autoreconf -fiv
 	sed -i 's/XSLTOPTS=\"\${XSLTPARAMS} \${XSLTOPTS}\"/XSLTOPTS=\"--catalogs \${XSLTPARAMS} \${XSLTOPTS}\"/g' xmlto.in
 	sed -i 's/SKIP_VALIDATION=0/SKIP_VALIDATION=1/g' xmlto.in
 	popd

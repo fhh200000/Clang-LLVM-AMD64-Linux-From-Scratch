@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.90.0
+export SOURCE_VERSION=1.93.0
 export SOURCE_NAME=boost-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/boostorg/boost/releases/download/${SOURCE_NAME}/${SOURCE_NAME}-b2-nodocs.tar.xz
+	wget https://github.com/boostorg/boost/releases/download/${SOURCE_NAME}/${SOURCE_NAME}-b2-nodocs.tar.xz
 	tar -xf ${SOURCE_NAME}-b2-nodocs.tar.xz
 }
 

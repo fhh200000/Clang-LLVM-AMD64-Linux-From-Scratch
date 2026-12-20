@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="259.1"
+export SOURCE_VERSION="261.2"
 export SOURCE_NAME=systemd-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -36,12 +36,12 @@ prebuild() {
 }
 
 build() {
-        ninja -j$(nproc)
+	ninja -j$(nproc)
 	return $?
 }
 
 install() {
-        ninja install
+	ninja install
 	ret=$?
 	cat >> /etc/pam.d/system-session << "EOF"
 # Begin Systemd addition
@@ -80,7 +80,7 @@ EOF
 # Systemd should have already set a better value for them.
 unset XDG_RUNTIME_DIR
 for i in $(locale); do
-  unset ${i%=*}
+	unset ${i%=*}
 done
 
 # Some shell magic that we don't want to expose.
@@ -88,24 +88,24 @@ unset SHLVL
 
 # Systemd does not want to pass functions to the environment
 for i in $(declare -pF | awk '{print $3}'); do
-  unset -f $i
+	unset -f $i
 done
 
 python3 << _EOF
 import os
 for var in os.environ:
-  # Simply unsetting them in shell does not work.
-  if var in ['LC_CTYPE', '_']:
-    continue
+	# Simply unsetting them in shell does not work.
+	if var in ['LC_CTYPE', '_']:
+	continue
 
-  print(var + '=' + os.environ[var])
+	print(var + '=' + os.environ[var])
 _EOF
 EOF
 
 	chmod -v 755 /etc/systemd/user-environment-generators/50-profile.sh
 	touch /etc/profile
 	systemctl --user unset-environment \
-  		$(/etc/systemd/user-environment-generators/50-profile.sh | sed 's/=.*//')
+			$(/etc/systemd/user-environment-generators/50-profile.sh | sed 's/=.*//')
 	systemctl --user daemon-reload
 	return $ret
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.22.0"
+export SOURCE_VERSION="0.22.3"
 export SOURCE_NAME=LibRaw-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,11 +11,11 @@ download() {
 
 prebuild() {	
 	../configure --prefix=/usr    \
-            --enable-jpeg    \
-            --enable-jasper  \
-            --enable-lcms    \
-            --disable-static \
-            --docdir=/usr/share/doc/libraw-0.22.0
+	--enable-jpeg    \
+	--enable-jasper  \
+	--enable-lcms    \
+	--disable-static \
+		    --docdir=/usr/share/doc/libraw-${SOURCE_VERSION}
 }
 
 build() {

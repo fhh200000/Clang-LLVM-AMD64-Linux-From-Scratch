@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.8.0"
+export SOURCE_VERSION="2.8.2"
 export SOURCE_NAME=geoclue-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,9 +11,9 @@ download() {
 
 prebuild() {	
 	meson setup --prefix=/usr       \
-            --buildtype=release \
+	--buildtype=release \
 	    -D gtk-doc=false    \
-            -D nmea-source=false ..
+	-D nmea-source=false ..
 }
 
 build() {

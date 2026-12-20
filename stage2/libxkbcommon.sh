@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.13.1
+export SOURCE_VERSION=1.13.2
 export SOURCE_NAME=libxkbcommon-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/lfs-book/libxkbcommon/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/lfs-book/libxkbcommon/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

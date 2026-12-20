@@ -1,9 +1,9 @@
-export SOURCE_VERSION=2.53.0
+export SOURCE_VERSION=2.56.1
 export SOURCE_NAME=git-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.kernel.org/pub/software/scm/git/${SOURCE_NAME}.tar.xz
+	wget https://www.kernel.org/pub/software/scm/git/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

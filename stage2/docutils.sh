@@ -3,7 +3,7 @@ export SOURCE_NAME=docutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://files.pythonhosted.org/packages/source/d/docutils/${SOURCE_NAME}.tar.gz
+	wget https://files.pythonhosted.org/packages/source/d/docutils/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

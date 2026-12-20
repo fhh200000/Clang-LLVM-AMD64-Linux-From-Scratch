@@ -1,9 +1,9 @@
-export SOURCE_VERSION=4.38.2
+export SOURCE_VERSION=4.41
 export SOURCE_NAME=nspr-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://archive.mozilla.org/pub/nspr/releases/v${SOURCE_VERSION}/src/${SOURCE_NAME}.tar.gz
+	wget https://archive.mozilla.org/pub/nspr/releases/v${SOURCE_VERSION}/src/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

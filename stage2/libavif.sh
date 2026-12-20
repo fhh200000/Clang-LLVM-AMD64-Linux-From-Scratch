@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.3.0
+export SOURCE_VERSION=1.4.2
 export SOURCE_NAME=libavif-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/AOMediaCodec/libavif/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/AOMediaCodec/libavif/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

@@ -1,9 +1,9 @@
-export SOURCE_VERSION=2.11
+export SOURCE_VERSION=2.12.2
 export SOURCE_NAME=wpa_supplicant-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://w1.fi/releases/${SOURCE_NAME}.tar.gz
+	wget https://w1.fi/releases/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
@@ -58,10 +58,10 @@ install() {
 
 	/usr/bin/install -v -m644 systemd/*.service /usr/lib/systemd/system/
 	/usr/bin/install -v -m644 dbus/fi.w1.wpa_supplicant1.service \
-                 /usr/share/dbus-1/system-services/ &&
+	/usr/share/dbus-1/system-services/ &&
 	/usr/bin/install -v -d -m755 /etc/dbus-1/system.d &&
 	/usr/bin/install -v -m644 dbus/dbus-wpa_supplicant.conf \
-                 /etc/dbus-1/system.d/wpa_supplicant.conf
+	/etc/dbus-1/system.d/wpa_supplicant.conf
 	popd
 }
 

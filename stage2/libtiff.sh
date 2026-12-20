@@ -1,9 +1,9 @@
-export SOURCE_VERSION=4.7.1
+export SOURCE_VERSION=4.7.2
 export SOURCE_NAME=tiff-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.osgeo.org/libtiff/${SOURCE_NAME}.tar.gz
+	wget https://download.osgeo.org/libtiff/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

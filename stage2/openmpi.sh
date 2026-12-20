@@ -3,7 +3,7 @@ export SOURCE_NAME=openmpi-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.open-mpi.org/release/open-mpi/v5.0/${SOURCE_NAME}.tar.bz2
+	wget https://download.open-mpi.org/release/open-mpi/v5.0/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

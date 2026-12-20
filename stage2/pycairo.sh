@@ -3,7 +3,7 @@ export SOURCE_NAME=pycairo-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/pygobject/pycairo/releases/download/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/pygobject/pycairo/releases/download/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

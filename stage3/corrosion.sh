@@ -12,8 +12,8 @@ download() {
 prebuild() {	
 	cmake -D CMAKE_INSTALL_PREFIX=/usr \
 		-D CMAKE_BUILD_TYPE=Release     \
-		-D BUILD_TESTING=OFF            \
-		-D QCORO_BUILD_EXAMPLES=OFF     \
+		-D CMAKE_INSTALL_LIBEXECDIR=lib \
+		-D CORROSION_BUILD_TESTS=OFF    \
 		-D BUILD_SHARED_LIBS=ON         \
 		-G Ninja .. 
 }

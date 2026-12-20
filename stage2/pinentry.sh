@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.3.2
+export SOURCE_VERSION=1.3.3
 export SOURCE_NAME=pinentry-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.gnupg.org/ftp/gcrypt/pinentry/${SOURCE_NAME}.tar.bz2
+	wget https://www.gnupg.org/ftp/gcrypt/pinentry/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

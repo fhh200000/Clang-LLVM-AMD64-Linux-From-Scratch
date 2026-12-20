@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.2"
+export SOURCE_VERSION="2.3.2"
 export SOURCE_NAME=taglib-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

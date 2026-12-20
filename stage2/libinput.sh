@@ -3,7 +3,7 @@ export SOURCE_NAME=libinput-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.freedesktop.org/libinput/libinput/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://gitlab.freedesktop.org/libinput/libinput/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

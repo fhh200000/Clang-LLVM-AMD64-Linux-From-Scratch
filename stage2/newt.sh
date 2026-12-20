@@ -3,7 +3,7 @@ export SOURCE_NAME=newt-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-	wget https://releases.pagure.org/newt/${SOURCE_NAME}.tar.gz
+	wget https://anduin.linuxfromscratch.org/BLFS/newt/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
@@ -12,9 +12,9 @@ prebuild() {
 	sed -e '/install -m 644 $(LIBNEWT)/ s/^/#/' \
 		-e '/$(LIBNEWT):/,/rv/ s/^/#/'          \
 		-e 's/$(LIBNEWT)/$(LIBNEWTSH)/g'        \
-    		-i Makefile.in
+			-i Makefile.in
 	./configure --prefix=/usr      \
-            --with-gpm-support
+	--with-gpm-support
 	ret=$?
 	popd
 	return $ret

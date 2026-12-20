@@ -1,9 +1,9 @@
-export SOURCE_VERSION=3.13.0
+export SOURCE_VERSION=3.15.0
 export SOURCE_NAME=pciutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://mj.ucw.cz/download/linux/pci/${SOURCE_NAME}.tar.gz
+	wget https://mj.ucw.cz/download/linux/pci/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

@@ -3,7 +3,7 @@ export SOURCE_NAME=libclc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/llvm/llvm-project/releases/download/llvmorg-${SOURCE_VERSION}/llvm-project-${SOURCE_VERSION}.src.tar.xz
+	wget https://github.com/llvm/llvm-project/releases/download/llvmorg-${SOURCE_VERSION}/llvm-project-${SOURCE_VERSION}.src.tar.xz
 	tar -xf llvm-project-${SOURCE_VERSION}.src.tar.xz
 	cp -rf llvm-project-${SOURCE_VERSION}.src/libclc ${SOURCE_NAME}
 }

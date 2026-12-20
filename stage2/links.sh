@@ -3,7 +3,7 @@ export SOURCE_NAME=links-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget http://links.twibright.com/download/${SOURCE_NAME}.tar.bz2
+	wget http://links.twibright.com/download/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

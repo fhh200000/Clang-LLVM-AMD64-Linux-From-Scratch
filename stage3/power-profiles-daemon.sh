@@ -11,8 +11,8 @@ download() {
 
 prebuild() {	
 	meson setup --prefix=/usr            \
-            --buildtype=release      \
-            -D gtk_doc=false         \
+	--buildtype=release      \
+	-D gtk_doc=false         \
 	    -D tests=false ..
 }
 

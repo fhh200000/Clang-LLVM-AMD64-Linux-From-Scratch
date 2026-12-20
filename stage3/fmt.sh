@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="12.1.0"
+export SOURCE_VERSION="12.2.1"
 export SOURCE_NAME=fmt-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

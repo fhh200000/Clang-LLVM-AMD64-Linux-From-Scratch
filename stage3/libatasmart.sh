@@ -11,7 +11,7 @@ download() {
 
 prebuild() {	
 	../configure --prefix=/usr    \
-            --disable-static
+	--disable-static
 }
 
 build() {
@@ -19,6 +19,6 @@ build() {
 }
 
 install() {
-	make install
+	make docdir=/usr/share/doc/${SOURCE_NAME} install
 }
 

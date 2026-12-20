@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="7.1"
+export SOURCE_VERSION="7.3"
 export SOURCE_NAME=btrfs-progs-v${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,7 +11,7 @@ download() {
 
 prebuild() {
 	pushd ..
-	./configure --prefix=/usr \
+	./configure --prefix=/usr 	\
 		--disable-static        \
 		--disable-documentation
 	ret=$?

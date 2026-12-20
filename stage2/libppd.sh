@@ -3,17 +3,16 @@ export SOURCE_NAME=libppd-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/OpenPrinting/libppd/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
+	wget https://github.com/OpenPrinting/libppd/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
 	../configure --prefix=/usr    \
-            --disable-static \
-            --with-cups-rundir=/run/cups \
-            --disable-mutool             \
+	--disable-static \
+	--with-cups-rundir=/run/cups \
 	    --enable-ppdc-utils          \
-	    --docdir=/usr/share/doc/libcupsfilters-2.1.1
+	    --docdir=/usr/share/doc/libppd-${SOURCE_VERSION}
 }
 
 build() {

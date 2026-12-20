@@ -30,6 +30,11 @@ install() {
 		BUILD_STATIC_LIB=0 \
 		MANDIR=/usr/share/man install
 	ret=$?
+	if [ $ret -eq 0 ]; then
+		/usr/bin/install -v -m755 -d /usr/share/doc/lm-sensors-${SOURCE_VERSION} &&
+		cp -rv README INSTALL doc/* /usr/share/doc/lm-sensors-${SOURCE_VERSION}
+		ret=$?
+	fi
 	popd
 	return $ret
 }

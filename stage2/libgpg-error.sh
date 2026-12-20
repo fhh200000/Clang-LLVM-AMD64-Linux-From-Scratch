@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.59
+export SOURCE_VERSION=1.62
 export SOURCE_NAME=libgpg-error-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.gnupg.org/ftp/gcrypt/libgpg-error/${SOURCE_NAME}.tar.bz2
+	wget https://www.gnupg.org/ftp/gcrypt/libgpg-error/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

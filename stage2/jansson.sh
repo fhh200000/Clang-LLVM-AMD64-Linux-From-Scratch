@@ -1,4 +1,4 @@
-export SOURCE_VERSION=2.15.0
+export SOURCE_VERSION=2.15.1
 export SOURCE_NAME=jansson-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

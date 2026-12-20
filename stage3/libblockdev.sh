@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.4.0"
+export SOURCE_VERSION="3.6.0"
 export SOURCE_NAME=libblockdev-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,14 +11,15 @@ download() {
 
 prebuild() {	
 	../configure --prefix=/usr      \
-            --sysconfdir=/etc  \
-            --with-python3     \
-            --without-escrow   \
-            --without-gtk-doc  \
-            --without-lvm      \
-            --without-lvm_dbus \
-            --without-nvdimm   \
-            --without-tools
+	--sysconfdir=/etc  \
+	--with-python3     \
+	--without-escrow   \
+	--without-gtk-doc  \
+	--without-lvm      \
+	--without-lvm_dbus \
+	--without-nvdimm   \
+	--without-tools    \
+	--without-smartmontools
 }
 
 build() {

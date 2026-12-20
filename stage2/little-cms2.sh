@@ -1,21 +1,21 @@
-export SOURCE_VERSION=2.18
+export SOURCE_VERSION=2.20
 export SOURCE_NAME=lcms2-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/mm2/Little-CMS/releases/download/lcms${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/mm2/Little-CMS/releases/download/lcms${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
 prebuild() {
-	../configure --prefix=/usr --disable-static
+	meson setup --prefix=/usr --buildtype=release ..
 }
 
 build() {
-	make -j$(nproc)
+	ninja
 }
 
 install() {
-	make install
+	ninja install
 }
 

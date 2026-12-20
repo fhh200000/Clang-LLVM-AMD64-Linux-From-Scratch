@@ -1,4 +1,4 @@
-export SOURCE_VERSION=2.4.16
+export SOURCE_VERSION=2.4.21
 export SOURCE_NAME=cups-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -13,9 +13,9 @@ prebuild() {
 	sed -i '/& ipp->prev)/s/prev/& \&\& ipp->prev->next == *attr/' ../cups/ipp.c
 	pushd ..
 	./configure --libdir=/usr/lib            \
-            --with-rundir=/run/cups      \
-            --with-system-groups=lpadmin \
-	    --with-docdir=/usr/share/cups/odc-${SOURCE_VERSION}
+	--with-rundir=/run/cups      \
+	--with-system-groups=lpadmin \
+		    --with-docdir=/usr/share/cups/doc-${SOURCE_VERSION}
 	ret=$?
 	popd
 	return $ret
@@ -33,7 +33,7 @@ install() {
 	pushd ..
 	make install
 	ret=$?
-	ln -svnf ../cups/doc-2.4.16 /usr/share/doc/cups-2.4.16
+	ln -svnf ../cups/doc-${SOURCE_VERSION} /usr/share/doc/cups-${SOURCE_VERSION}
 	echo "ServerName /run/cups/cups.sock" > /etc/cups/client.conf
 	popd
 	cat > /etc/pam.d/cups << "EOF"

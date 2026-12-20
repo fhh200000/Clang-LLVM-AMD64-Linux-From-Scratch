@@ -3,7 +3,7 @@ export SOURCE_NAME=docbook-xsl-nons-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/docbook/xslt10-stylesheets/releases/download/release/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
+	wget https://github.com/docbook/xslt10-stylesheets/releases/download/release/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
 	wget https://www.linuxfromscratch.org/patches/blfs/13.0/docbook-xsl-nons-1.79.2-stack_fix-1.patch
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
@@ -39,12 +39,12 @@ install() {
 
 
 	(set -e
- 		/usr/bin/install -v -d -m755 /etc/xml
+			/usr/bin/install -v -d -m755 /etc/xml
 		[ -e /etc/xml/catalog ] || xmlcatalog --noout --create /etc/xml/catalog
 
- 		for uri in http{,s}://cdn.docbook.org/release/xsl-nons/{1.79.2,current} \
-            		http://docbook.sourceforge.net/release/xsl/current; do
- 			for rewrite in System URI; do
+			for uri in http{,s}://cdn.docbook.org/release/xsl-nons/{1.79.2,current} \
+			http://docbook.sourceforge.net/release/xsl/current; do
+				for rewrite in System URI; do
 				xmlcatalog --noout --add "rewrite$rewrite"             \
 					"$uri"                                               \
 					"/usr/share/xml/docbook/xsl-stylesheets-nons-1.79.2" \

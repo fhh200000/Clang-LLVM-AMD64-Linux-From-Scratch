@@ -1,0 +1,12 @@
+diff -r -u -d org/src/value.cpp fix/src/value.cpp
+--- org/src/value.cpp	2026-08-30 19:33:50.000000000 +0000
++++ fix/src/value.cpp	2026-12-19 08:21:15.976239121 +0000
+@@ -857,7 +857,7 @@
+   tms.tm_mday = date_.day;
+   tms.tm_mon = date_.month - 1;
+   tms.tm_year = date_.year - 1900;
+-  auto l = static_cast<int64_t>(std::mktime(&tms));
++  auto l = static_cast<int64_t>(mktime(&tms));
+   ok_ = (l != -1);
+   return l;
+ }

@@ -3,7 +3,7 @@ export SOURCE_NAME=libgudev-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/libgudev/${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
+	wget https://download.gnome.org/sources/libgudev/${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

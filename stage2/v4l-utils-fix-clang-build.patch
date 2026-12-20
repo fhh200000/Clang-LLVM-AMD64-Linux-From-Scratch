@@ -1,0 +1,2262 @@
+diff -r -u -d org/include/compiler.h fix/include/compiler.h
+--- org/include/compiler.h	2025-10-05 09:51:26.000000000 +0000
++++ fix/include/compiler.h	2026-12-16 23:07:55.281820140 +0000
+@@ -15,4 +15,6 @@
+ 			#define fallthrough [[gnu::fallthrough]]
+ 		#endif // __clang__
+ 	#endif // _LIBCPP_VERSION
++	#include <cmath>
++	#include <cstdlib>
+ #endif // __cplusplus
+diff -r -u -d org/utils/cec-compliance/cec-compliance.cpp fix/utils/cec-compliance/cec-compliance.cpp
+--- org/utils/cec-compliance/cec-compliance.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-compliance/cec-compliance.cpp	2026-12-16 23:21:08.476235490 +0000
+@@ -628,7 +628,7 @@
+ 	res = doioctl(node, CEC_TRANSMIT, msg);
+ 	if (res == ENODEV) {
+ 		printf("Device was disconnected.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (res == ENONET) {
+ 		if (retried) {
+@@ -983,7 +983,7 @@
+ 				show_colors = isatty(STDOUT_FILENO);
+ 			else {
+ 				usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			break;
+ 		case OptNoWarnings:
+@@ -1025,7 +1025,7 @@
+ 			if (strlen(STRING(GIT_SHA)))
+ 				printf("cec-compliance SHA: %s %s\n",
+ 				       STRING(GIT_SHA), STRING(GIT_COMMIT_DATE));
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 		case ':':
+ 			fprintf(stderr, "Option '%s' requires a value\n",
+ 				argv[optind]);
+@@ -1052,7 +1052,7 @@
+ 		if (device.empty()) {
+ 			fprintf(stderr,
+ 				"Could not find a CEC device for the given driver/adapter combination\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	if (device.empty())
+@@ -1061,7 +1061,7 @@
+ 	if ((fd = open(device.c_str(), O_RDWR)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device.c_str(),
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	struct node node = { };
+@@ -1236,7 +1236,7 @@
+ 	if (missing_la)
+ 		fprintf(stderr, "FAIL: missing logical address(es), use cec-ctl to configure this\n");
+ 	if (missing_la || missing_pa)
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 
+ 	if (!options[OptSkipInfo]) {
+ 		printf("\nCompliance test for %s device %s:\n\n",
+@@ -1262,7 +1262,7 @@
+ 
+ 	if (!node.remote_la_mask) {
+ 		printf("\nFAIL: No remote devices found, exiting.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (options[OptTestAdapter])
+@@ -1276,7 +1276,7 @@
+ 	printf("\n");
+ 
+ 	if (options[OptTestFuzzing] && remote_la >= 0)
+-		std::exit(testFuzzing(node, laddrs.log_addr[0], remote_la));
++		exit(testFuzzing(node, laddrs.log_addr[0], remote_la));
+ 
+ 	unsigned remote_la_mask = node.remote_la_mask;
+ 
+@@ -1303,5 +1303,5 @@
+ 	printf("Total for %s device %s: %d, Succeeded: %d, Failed: %d, Warnings: %d\n",
+ 	       caps.driver, device.c_str(),
+ 	       tests_total, tests_ok, tests_total - tests_ok, warnings);
+-	std::exit(app_result);
++	exit(app_result);
+ }
+diff -r -u -d org/utils/cec-compliance/cec-compliance.h fix/utils/cec-compliance/cec-compliance.h
+--- org/utils/cec-compliance/cec-compliance.h	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-compliance/cec-compliance.h	2026-12-16 23:28:09.140735866 +0000
+@@ -7,7 +7,7 @@
+ 
+ #ifndef _CEC_COMPLIANCE_H_
+ #define _CEC_COMPLIANCE_H_
+-
++#include <cstdlib>
+ #include <linux/cec-funcs.h>
+ #include "cec-htng-funcs.h"
+ 
+@@ -234,7 +234,7 @@
+ 		fflush(stdout);						\
+ 	}								\
+ 	if (exit_on_warn)						\
+-		std::exit(EXIT_FAILURE);				\
++		exit(EXIT_FAILURE);				\
+ 	0;								\
+ })
+ 
+@@ -266,7 +266,7 @@
+ 	       COLOR_RED("fail") : "fail", __FILE_NAME__, __LINE__, ##args);	\
+ 	fflush(stdout);							\
+ 	if (exit_on_fail)						\
+-		std::exit(EXIT_FAILURE);				\
++		exit(EXIT_FAILURE);				\
+ 	FAIL;								\
+ })
+ 
+diff -r -u -d org/utils/cec-compliance/cec-test-adapter.cpp fix/utils/cec-compliance/cec-test-adapter.cpp
+--- org/utils/cec-compliance/cec-test-adapter.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-compliance/cec-test-adapter.cpp	2026-12-16 23:26:55.540650365 +0000
+@@ -1409,7 +1409,7 @@
+ 	if (node.phys_addr == CEC_PHYS_ADDR_INVALID) {
+ 		fprintf(stderr, "FAIL: without a valid physical address this test cannot proceed.\n");
+ 		fprintf(stderr, "Make sure that this CEC adapter is connected to another HDMI sink or source.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	printf("\tCEC_ADAP_G/S_LOG_ADDRS: %s\n", ok(testAdapLogAddrs(&node)));
+ 	fcntl(node.fd, F_SETFL, fcntl(node.fd, F_GETFL) & ~O_NONBLOCK);
+@@ -1441,7 +1441,7 @@
+ 	if ((node2.fd = open(device, O_RDWR)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device,
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	printf("\tCEC_G/S_MODE: %s\n", ok(testModes(&node, &node2)));
+diff -r -u -d org/utils/cec-compliance/cec-test.cpp fix/utils/cec-compliance/cec-test.cpp
+--- org/utils/cec-compliance/cec-test.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-compliance/cec-test.cpp	2026-12-16 23:27:06.671511049 +0000
+@@ -1115,7 +1115,7 @@
+ 			if (mapTestFuncs.find(name) != mapTestFuncs.end() &&
+ 			    mapTestFuncs[name] != func) {
+ 				fprintf(stderr, "Duplicate subtest name, but different tests: %s\n", subtest.name);
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			mapTestFuncs[name] = func;
+ 			mapTests[name] = DONT_CARE;
+diff -r -u -d org/utils/cec-ctl/cec-ctl.cpp fix/utils/cec-ctl/cec-ctl.cpp
+--- org/utils/cec-ctl/cec-ctl.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-ctl/cec-ctl.cpp	2026-12-16 23:24:30.406505037 +0000
+@@ -920,7 +920,7 @@
+ 	if (!(node.caps & CEC_CAP_MONITOR_PIN) && monitor == CEC_MODE_MONITOR_PIN) {
+ 		fprintf(stderr, "Monitor Pin mode is not supported\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (doioctl(&node, CEC_S_MODE, &monitor)) {
+@@ -946,7 +946,7 @@
+ 		if (fstore == nullptr) {
+ 			fprintf(stderr, "Failed to open %s: %s\n", store_pin,
+ 				strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		fprintf(fstore, "# cec-ctl --store-pin\n");
+ 		fprintf(fstore, "# version %d\n", CEC_CTL_VERSION);
+@@ -1103,7 +1103,7 @@
+ 	if (fanalyze == nullptr) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", analyze_pin,
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (!fgets(s, sizeof(s), fanalyze) ||
+ 	    strcmp(s, "# cec-ctl --store-pin\n"))
+@@ -1115,7 +1115,7 @@
+ 	if (version > CEC_CTL_VERSION) {
+ 		fprintf(stderr, "Pin store file has version %d, but we only support up to version %d\n",
+ 			version, CEC_CTL_VERSION);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	line++;
+ 	if (!fgets(s, sizeof(s), fanalyze) ||
+@@ -1219,7 +1219,7 @@
+ 
+ err:
+ 	fprintf(stderr, "Not a pin store file: malformed data at line %d\n", line);
+-	std::exit(EXIT_FAILURE);
++	exit(EXIT_FAILURE);
+ }
+ 
+ static bool wait_for_pwr_state(const struct node &node, unsigned from,
+@@ -1242,7 +1242,7 @@
+ 	if (ret) {
+ 		fprintf(stderr, "Give Device Power Status Transmit failed: %s\n",
+ 			strerror(ret));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if ((msg.rx_status & CEC_RX_STATUS_OK) &&
+ 	    (msg.rx_status & CEC_RX_STATUS_FEATURE_ABORT)) {
+@@ -1320,7 +1320,7 @@
+ 	doioctl(&node, CEC_ADAP_G_LOG_ADDRS, &laddrs);
+ 	if (laddrs.log_addr[0] == CEC_LOG_ADDR_INVALID) {
+ 		printf("FAIL: invalid logical address\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	from = laddrs.log_addr[0];
+ 	cec_msg_init(&msg, from, to);
+@@ -1328,7 +1328,7 @@
+ 	doioctl(&node, CEC_TRANSMIT, &msg);
+ 	if (!cec_msg_status_is_ok(&msg)) {
+ 		printf("Iteration 0: FAIL: %s\n", cec_status2s(msg).c_str());
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	pa = (msg.msg[2] << 8) | msg.msg[3];
+ 	prim_dev = msg.msg[4];
+@@ -1345,7 +1345,7 @@
+ 		doioctl(&node, CEC_TRANSMIT, &msg);
+ 		if (!cec_msg_status_is_ok(&msg)) {
+ 			printf("Iteration %u: FAIL: %s\n", iter, cec_status2s(msg).c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		cur_pa = (msg.msg[2] << 8) | msg.msg[3];
+ 		cur_prim_dev = msg.msg[4];
+@@ -1356,7 +1356,7 @@
+ 		       cec_phys_addr_exp(cur_pa), cec_prim_type2s(cur_prim_dev));
+ 		fflush(stdout);
+ 		if (!pass)
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		time_t cur = time(NULL);
+ 		if (secs && cur - start > (time_t)secs)
+ 			break;
+@@ -1398,7 +1398,7 @@
+ 		switch (laddrs.log_addr_type[0]) {
+ 		case CEC_LOG_ADDR_TYPE_TV:
+ 			fprintf(stderr, "A TV can't run the standby-wakeup cycle test.\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		case CEC_LOG_ADDR_TYPE_RECORD:
+ 			from = CEC_LOG_ADDR_RECORD_1;
+ 			break;
+@@ -1438,7 +1438,7 @@
+ 			ret = transmit_msg_retry(node, msg);
+ 			if (ret) {
+ 				printf("FAIL: %s\n", strerror(ret));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			printf("OK\n");
+ 			printf("%s: ", ts2s(current_ts()).c_str());
+@@ -1455,7 +1455,7 @@
+ 				// later standbys may fail with ENONET
+ 				if (ret && (ret != ENONET || !tries)) {
+ 					printf("FAIL: %s\n", strerror(ret));
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 
+ 				if (wait_for_power_off(node, from, hpd_is_low_cnt))
+@@ -1463,7 +1463,7 @@
+ 				if (++tries > max_tries) {
+ 					if (repeat == repeats) {
+ 						printf(" FAIL: never went into standby\n");
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					break;
+ 				}
+@@ -1494,7 +1494,7 @@
+ 		printf("FAIL: Five seconds after being put in the Standby state the HPD was low.\n");
+ 		printf("      Two seconds later the HPD was high again. HPD toggles while in Standby\n");
+ 		printf("      are not allowed.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	struct cec_caps caps = { };
+@@ -1511,7 +1511,7 @@
+ 		// for other CEC devices you hopefully know what you are doing...
+ 		printf("FAIL: This display appears to pull down the HPD when in Standby. For such\n");
+ 		printf("      displays kernel 4.19 or kernel 5.4 or higher is required.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	return from;
+@@ -1564,7 +1564,7 @@
+ 		ret = transmit_msg_retry(node, msg);
+ 		if (ret) {
+ 			printf("FAIL: %s\n", strerror(ret));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		tries = 0;
+ 		for (;;) {
+@@ -1597,7 +1597,7 @@
+ 				printf("(EINVAL) ");
+ 			} else if (ret) {
+ 				printf("FAIL: %s\n", strerror(ret));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			tries = 0;
+ 			for (;;) {
+@@ -1619,7 +1619,7 @@
+ 		doioctl(&node, CEC_ADAP_G_LOG_ADDRS, &laddrs);
+ 		if (laddrs.log_addr[0] == CEC_LOG_ADDR_INVALID) {
+ 			printf("FAIL: invalid logical address\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		from = laddrs.log_addr[0];
+ 		doioctl(&node, CEC_ADAP_G_PHYS_ADDR, &pa);
+@@ -1628,7 +1628,7 @@
+ 		       cec_phys_addr_exp(pa), cec_la2s(from));
+ 		if (pa == CEC_PHYS_ADDR_INVALID || !pa) {
+ 			printf("FAIL: invalid physical address\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		prev_pa = pa;
+ 		if (display_pa == CEC_PHYS_ADDR_INVALID)
+@@ -1636,7 +1636,7 @@
+ 		if (pa != display_pa) {
+ 			printf("FAIL: physical address changed from %x.%x.%x.%x to %x.%x.%x.%x\n",
+ 			       cec_phys_addr_exp(display_pa), cec_phys_addr_exp(pa));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		secs = i <= 10 ? i : 10 + 10 * (i - 10);
+ 		printf("%s: ", ts2s(current_ts()).c_str());
+@@ -1646,7 +1646,7 @@
+ 		if (pa != prev_pa) {
+ 			printf("\tFAIL: PA is now %x.%x.%x.%x\n\n",
+ 			       cec_phys_addr_exp(pa));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		printf("\n%s: ", ts2s(current_ts()).c_str());
+@@ -1661,14 +1661,14 @@
+ 		ret = transmit_msg_retry(node, msg);
+ 		if (ret) {
+ 			printf("FAIL: Active Source Transmit failed: %s\n", strerror(ret));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		cec_msg_init(&msg, from, CEC_LOG_ADDR_TV);
+ 		cec_msg_standby(&msg);
+ 		ret = transmit_msg_retry(node, msg);
+ 		if (ret) {
+ 			printf("FAIL: %s\n", strerror(ret));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		tries = 0;
+@@ -1697,7 +1697,7 @@
+ 					if (!ret)
+ 						continue;
+ 					printf("FAIL: %s\n", strerror(ret));
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				printf("\nFAIL: never went into standby\n");
+ 				failures++;
+@@ -1723,7 +1723,7 @@
+ 		if (pa != CEC_PHYS_ADDR_INVALID && pa != display_pa) {
+ 			printf("FAIL: physical address changed from %x.%x.%x.%x to %x.%x.%x.%x\n",
+ 			       cec_phys_addr_exp(display_pa), cec_phys_addr_exp(pa));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		printf("\n");
+ 	}
+@@ -1808,7 +1808,7 @@
+ 						printf("(EINVAL) ");
+ 					} else if (ret) {
+ 						printf("FAIL: %s\n", strerror(ret));
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					// Depending on the CEC hardware, a successfully
+ 					// transmitted message may in some cases be marked
+@@ -1820,7 +1820,7 @@
+ 					if (!(msg.tx_status & (CEC_TX_STATUS_OK | CEC_TX_STATUS_NACK))) {
+ 						printf("FAIL: Image View On failed: %s\n",
+ 						       cec_status2s(msg).c_str());
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					if (msg.tx_status & CEC_TX_STATUS_OK) {
+ 						image_view_on_ok = true;
+@@ -1839,7 +1839,7 @@
+ 				if (++tries > max_tries) {
+ 					if (repeat == repeats) {
+ 						printf("\nFAIL: never woke up\n");
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					break;
+ 				}
+@@ -1853,7 +1853,7 @@
+ 		doioctl(&node, CEC_ADAP_G_LOG_ADDRS, &laddrs);
+ 		if (laddrs.log_addr[0] == CEC_LOG_ADDR_INVALID) {
+ 			printf("FAIL: invalid logical address\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		from = laddrs.log_addr[0];
+ 		doioctl(&node, CEC_ADAP_G_PHYS_ADDR, &pa);
+@@ -1863,14 +1863,14 @@
+ 		       cec_phys_addr_exp(pa), cec_la2s(from));
+ 		if (pa == CEC_PHYS_ADDR_INVALID || !pa) {
+ 			printf("FAIL: invalid physical address\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		if (display_pa == CEC_PHYS_ADDR_INVALID)
+ 			display_pa = pa;
+ 		if (pa != display_pa) {
+ 			printf("FAIL: physical address changed from %x.%x.%x.%x to %x.%x.%x.%x\n",
+ 			       cec_phys_addr_exp(display_pa), cec_phys_addr_exp(pa));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		if (cnt && iter == cnt)
+@@ -1888,12 +1888,12 @@
+ 			if (pa != prev_pa) {
+ 				printf("\tFAIL: PA is now %x.%x.%x.%x\n\n",
+ 				       cec_phys_addr_exp(pa));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			if (pa != CEC_PHYS_ADDR_INVALID && pa != display_pa) {
+ 				printf("FAIL: physical address changed from %x.%x.%x.%x to %x.%x.%x.%x\n",
+ 				       cec_phys_addr_exp(display_pa), cec_phys_addr_exp(pa));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 
+ 			cec_msg_init(&msg, from, CEC_LOG_ADDR_TV);
+@@ -1913,12 +1913,12 @@
+ 					if (ret) {
+ 						printf("FAIL: Active Source Transmit failed: %s\n",
+ 						       strerror(ret));
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					if (!(msg.tx_status & (CEC_TX_STATUS_OK | CEC_TX_STATUS_NACK))) {
+ 						printf("FAIL: Active Source Transmit failed: %s\n",
+ 						       cec_status2s(msg).c_str());
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					if (msg.tx_status & CEC_TX_STATUS_OK) {
+ 						active_source_ok = true;
+@@ -1935,12 +1935,12 @@
+ 					ret = transmit_msg_retry(node, msg);
+ 					if (ret) {
+ 						printf("FAIL: %s\n", strerror(ret));
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					if (!(msg.tx_status & (CEC_TX_STATUS_OK | CEC_TX_STATUS_NACK))) {
+ 						printf("FAIL: Standby Transmit failed: %s\n",
+ 						       cec_status2s(msg).c_str());
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					if (msg.tx_status & CEC_TX_STATUS_OK) {
+ 						standby_ok = true;
+@@ -1958,7 +1958,7 @@
+ 				if (++tries > max_tries) {
+ 					if (repeat == repeats) {
+ 						printf("\nFAIL: never went into standby\n");
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					break;
+ 				}
+@@ -2002,13 +2002,13 @@
+ 		cec_msg_image_view_on(&msg);
+ 		if (transmit_msg_retry(node, msg)) {
+ 			printf("FAIL: Image View On failed\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		sleep(15);
+ 		doioctl(&node, CEC_ADAP_G_PHYS_ADDR, &pa);
+ 		if (pa == CEC_PHYS_ADDR_INVALID || !pa) {
+ 			printf("FAIL: invalid physical address\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		printf("Physical Address: %x.%x.%x.%x\n",
+ 		       cec_phys_addr_exp(pa));
+@@ -2017,7 +2017,7 @@
+ 	doioctl(&node, CEC_ADAP_G_LOG_ADDRS, &laddrs);
+ 	if (laddrs.log_addr[0] == CEC_LOG_ADDR_INVALID) {
+ 		printf("FAIL: invalid logical address\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	from = laddrs.log_addr[0];
+ 
+@@ -2105,7 +2105,7 @@
+ 			if (ret) {
+ 				printf("%s\n", strerror(ret));
+ 				printf("FAIL: never woke up\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			printf("OK\n");
+ 			printf("%s: Sleep %.2fs before verifying power state\n", ts2s(current_ts()).c_str(),
+@@ -2130,7 +2130,7 @@
+ 					goto done;
+ 			}
+ 			printf("FAIL: never woke up\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ done:
+ 
+@@ -2268,7 +2268,7 @@
+ 
+ 	fd = open(edid_path, O_RDONLY);
+ 	if (fd < 0)
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 
+ 	doioctl(node, CEC_ADAP_G_PHYS_ADDR, &phys_addr);
+ 	has_edid = phys_addr != CEC_PHYS_ADDR_INVALID;
+@@ -2655,7 +2655,7 @@
+ 					}
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (size) {
+@@ -2696,7 +2696,7 @@
+ 					}
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (have_cmd) {
+@@ -2742,7 +2742,7 @@
+ 					}
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (size) {
+@@ -2776,7 +2776,7 @@
+ 					}
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (size) {
+@@ -2828,7 +2828,7 @@
+ 					test_standby_wakeup_cycle_hpd_may_be_low = !!strtoul(value, nullptr, 0);
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			break;
+@@ -2880,12 +2880,12 @@
+ 					stress_test_standby_wakeup_cycle_hpd_may_be_low = !!strtoul(value, nullptr, 0);
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (stress_test_standby_wakeup_cycle_min_sleep > stress_test_standby_wakeup_cycle_max_sleep) {
+ 				fprintf(stderr, "min-sleep > max-sleep\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			warn_if_unconfigured = true;
+ 			break;
+@@ -2921,12 +2921,12 @@
+ 					stress_test_random_standby_wakeup_hpd_may_be_low = !!strtoul(value, nullptr, 0);
+ 					break;
+ 				default:
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			if (stress_test_random_standby_wakeup_min_sleep > stress_test_random_standby_wakeup_max_sleep) {
+ 				fprintf(stderr, "min-sleep > max-sleep\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			warn_if_unconfigured = true;
+ 			break;
+@@ -2934,12 +2934,12 @@
+ 
+ 		case OptVersion:
+ 			print_version();
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 
+ 		default:
+ 			if (ch >= OptHelpAll) {
+ 				cec_parse_usage_options(options);
+-				std::exit(EXIT_SUCCESS);
++				exit(EXIT_SUCCESS);
+ 			}
+ 			if (ch <= OptMessages)
+ 				break;
+@@ -3022,7 +3022,7 @@
+ 		if (device.empty()) {
+ 			fprintf(stderr,
+ 				"Could not find a CEC device for the given driver/adapter combination\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	if (device.empty())
+@@ -3034,7 +3034,7 @@
+ 	if ((fd = open(device.c_str(), O_RDWR)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device.c_str(),
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	struct node node;
+@@ -3138,7 +3138,7 @@
+ 				prim_type = i;
+ 			if (laddrs.num_log_addrs == node.available_log_addrs) {
+ 				fprintf(stderr, "Attempt to define too many logical addresses\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			switch (i) {
+ 			case CEC_OP_PRIM_DEVTYPE_TV:
+@@ -3221,7 +3221,7 @@
+ 		if (ret) {
+ 			fprintf(stderr, "Failed to start EDID poll thread: %s\n",
+ 				strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -3268,7 +3268,7 @@
+ 			fflush(stdout);
+ 		if (!cec_msg_is_broadcast(&msg) && !options[OptTo]) {
+ 			fprintf(stderr, "attempting to send message without --to\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		if (msg.msg[0] == 0xf0)
+ 			msg.msg[0] = first_to;
+diff -r -u -d org/utils/cec-follower/cec-follower.cpp fix/utils/cec-follower/cec-follower.cpp
+--- org/utils/cec-follower/cec-follower.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/cec-follower/cec-follower.cpp	2026-12-16 23:26:14.246170611 +0000
+@@ -523,7 +523,7 @@
+ 			if (strlen(STRING(GIT_SHA)))
+ 				printf("cec-follower SHA: %s %s\n",
+ 				       STRING(GIT_SHA), STRING(GIT_COMMIT_DATE));
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 		case ':':
+ 			fprintf(stderr, "Option '%s' requires a value\n",
+ 				argv[optind]);
+@@ -550,7 +550,7 @@
+ 		if (device.empty()) {
+ 			fprintf(stderr,
+ 				"Could not find a CEC device for the given driver/adapter combination\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	if (device.empty())
+@@ -559,7 +559,7 @@
+ 	if ((fd = open(device.c_str(), O_RDWR)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device.c_str(),
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	struct cec_caps caps = { };
+@@ -619,7 +619,7 @@
+ 
+ 	if (laddrs.num_log_addrs == 0 && (node.caps & CEC_CAP_LOG_ADDRS)) {
+ 		printf("\nFAIL: missing logical address(es), use cec-ctl to configure this\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	testProcessing(&node, options[OptExclusive], options[OptWallClock]);
+diff -r -u -d org/utils/common/media-info.cpp fix/utils/common/media-info.cpp
+--- org/utils/common/media-info.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/common/media-info.cpp	2026-12-16 23:26:23.254056662 +0000
+@@ -622,7 +622,7 @@
+ 
+ 	if (fstat(fd, &sb) == -1) {
+ 		fprintf(stderr, "failed to stat file\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	ent_id = read_topology(media_fd, major(sb.st_rdev), minor(sb.st_rdev),
+diff -r -u -d org/utils/edid-decode/calc-ovt.cpp fix/utils/edid-decode/calc-ovt.cpp
+--- org/utils/edid-decode/calc-ovt.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/edid-decode/calc-ovt.cpp	2026-12-16 23:11:30.470893917 +0000
+@@ -35,7 +35,7 @@
+ 
+ 	if (!v || v > 0x80000000) {
+ 		fprintf(stderr, "roundup_to_power_of_two: invalid input %u.\n", v);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	v--;
+diff -r -u -d org/utils/edid-decode/edid-decode.cpp fix/utils/edid-decode/edid-decode.cpp
+--- org/utils/edid-decode/edid-decode.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/edid-decode/edid-decode.cpp	2026-12-16 23:07:55.281820140 +0000
+@@ -1175,7 +1175,7 @@
+ 		fd = 0;
+ 	} else if ((fd = open(from_file, flags)) == -1) {
+ 		perror(from_file);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	odd_hex_digits = false;
+@@ -2241,7 +2241,7 @@
+ 		fprintf(stderr, "No value given to suboption <%s>.\n",
+ 				subopt_list[opt]);
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (opt_str)
+@@ -2314,7 +2314,7 @@
+ 	if (!w || !h || !fps) {
+ 		fprintf(stderr, "Missing width, height and/or fps.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (interlaced)
+ 		fps /= 2;
+@@ -2375,14 +2375,14 @@
+ 	if (opt == -1) {
+ 		fprintf(stderr, "Invalid suboptions specified.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (opt_str == nullptr && opt != GTF_INTERLACED && opt != GTF_OVERSCAN &&
+ 	    opt != GTF_SECONDARY) {
+ 		fprintf(stderr, "No value given to suboption <%s>.\n",
+ 				subopt_list[opt]);
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (opt == GTF_C2 || opt == GTF_J2)
+@@ -2461,12 +2461,12 @@
+ 	if (!data.w || !data.h) {
+ 		fprintf(stderr, "Missing width and/or height.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (!data.freq) {
+ 		fprintf(stderr, "One of fps, horfreq or pixclk must be given.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (!data.secondary)
+ 		data.params_from_edid = false;
+@@ -2510,13 +2510,13 @@
+ 	if (opt == -1) {
+ 		fprintf(stderr, "Invalid suboptions specified.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (opt_str == nullptr) {
+ 		fprintf(stderr, "No value given to suboption <%s>.\n",
+ 				subopt_list[opt]);
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (opt_str)
+@@ -2557,7 +2557,7 @@
+ 	if ((!rid && (!w || !h)) || !fps) {
+ 		fprintf(stderr, "Missing rid, width, height and/or fps.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	unsigned hratio = 0, vratio = 0;
+ 	if (rid) {
+@@ -2595,13 +2595,13 @@
+ 	if (opt == -1) {
+ 		fprintf(stderr, "Invalid suboptions specified.\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (opt_str == nullptr) {
+ 		fprintf(stderr, "No value given to suboption <%s>.\n",
+ 				subopt_list[opt]);
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (opt_str)
+@@ -2699,7 +2699,7 @@
+ 				out_fmt = OUT_FMT_XML;
+ 			} else {
+ 				usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			break;
+ 		case OptDiag: {
+@@ -2727,7 +2727,7 @@
+ 
+ 			adapter_fd = request_i2c_adapter(device.c_str());
+ 			if (adapter_fd < 0)
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			break;
+ 		}
+ 		case OptI2CTestReliability:
+diff -r -u -d org/utils/qvidcap/capture.cpp fix/utils/qvidcap/capture.cpp
+--- org/utils/qvidcap/capture.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/qvidcap/capture.cpp	2026-12-16 23:25:43.757558345 +0000
+@@ -757,7 +757,7 @@
+ 		fprintf(stderr, "OpenGL Error (no: %u) code 0x%x: %s.\n", errNo++, err, msg);
+ 
+ 	if (errNo)
+-		std::exit(errNo);
++		exit(errNo);
+ }
+ 
+ void CaptureWin::configureTexture(size_t idx)
+@@ -837,7 +837,7 @@
+ 	m_file.setFileName(filename);
+ 	if (!m_file.open(QIODevice::ReadOnly)) {
+ 		fprintf(stderr, "could not open %s\n", filename.toUtf8().data());
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	m_canOverrideResolution = true;
+ }
+@@ -1162,7 +1162,7 @@
+ 	if (m_cnt == 0)
+ 		return;
+ 	if (--m_cnt == 0)
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ }
+ 
+ void CaptureWin::v4l2ExceptionEvent()
+@@ -1178,7 +1178,7 @@
+ 				fprintf(stderr, "Unsupported format: '%s' %s\n",
+ 					fcc2s(fmt.g_pixelformat()).c_str(),
+ 					pixfmt2s(fmt.g_pixelformat()).c_str());
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			updateOrigValues();
+ 			m_updateShader = true;
+@@ -1348,7 +1348,7 @@
+ 	if (m_cnt == 0)
+ 		return;
+ 	if (--m_cnt == 0)
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	return;
+ 
+ new_conn:
+@@ -1547,7 +1547,7 @@
+ 	delete m_timer;
+ 	m_timer = NULL;
+ 	if (!m_test)
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 
+ 	m_cnt = m_test;
+ 
+@@ -1585,7 +1585,7 @@
+ 								m_testState.field_idx = 0;
+ 							if (mask_fmt ||
+ 							    formats[++m_testState.fmt_idx] == 0)
+-								std::exit(EXIT_SUCCESS);
++								exit(EXIT_SUCCESS);
+ 						}
+ 					}
+ 				}
+@@ -1595,7 +1595,7 @@
+ 
+ 	while (!supportedFmt(formats[m_testState.fmt_idx]))
+ 		if (formats[++m_testState.fmt_idx] == 0)
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 
+ 	m_v4l_fmt.s_pixelformat(formats[m_testState.fmt_idx]);
+ 	updateV4LFormat(m_v4l_fmt);
+diff -r -u -d org/utils/qvidcap/paint.cpp fix/utils/qvidcap/paint.cpp
+--- org/utils/qvidcap/paint.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/qvidcap/paint.cpp	2026-12-16 23:25:52.838442524 +0000
+@@ -52,7 +52,7 @@
+ 	}
+ 	if (m_uses_gl_red && glGetString(GL_VERSION)[0] < '3') {
+ 		fprintf(stderr, "The openGL implementation does not support GL_RED/GL_RG\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	QColor bg = QWidget::palette().color(QWidget::backgroundRole());
+@@ -525,7 +525,7 @@
+ 
+ 	if (!src_ok) {
+ 		fprintf(stderr, "OpenGL Error: fragment shader compilation failed.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	// Mandatory vertex shader replaces fixed pipeline in GLES 2.0. In this case just a feedthrough shader.
+@@ -551,12 +551,12 @@
+ 
+ 	if (!src_ok) {
+ 		fprintf(stderr, "OpenGL Error: vertex shader compilation failed.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (!m_program->bind()) {
+ 		fprintf(stderr, "OpenGL Error: shader bind failed.\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	GLint loc = m_program->uniformLocation("uvtex");
+diff -r -u -d org/utils/qvidcap/qvidcap.cpp fix/utils/qvidcap/qvidcap.cpp
+--- org/utils/qvidcap/qvidcap.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/qvidcap/qvidcap.cpp	2026-12-16 23:25:06.969030593 +0000
+@@ -322,7 +322,7 @@
+ 	n = read(fd, &v, sizeof(v));
+ 	if (n != sizeof(v)) {
+ 		fprintf(stderr, "could not read __u32\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	return ntohl(v);
+ }
+@@ -339,7 +339,7 @@
+ 		listen_fd = socket(AF_INET, SOCK_STREAM, 0);
+ 		if (listen_fd < 0) {
+ 			fprintf(stderr, "could not opening socket\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &val, sizeof(int));
+ 
+@@ -348,7 +348,7 @@
+ 		serv_addr.sin_port = htons(port);
+ 		if (bind(listen_fd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0) {
+ 			fprintf(stderr, "could not bind: %s\n", strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	listen(listen_fd, 1);
+@@ -356,17 +356,17 @@
+ 	sock_fd = accept(listen_fd, (struct sockaddr *)&cli_addr, &clilen);
+ 	if (sock_fd < 0) {
+ 		fprintf(stderr, "could not accept\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (read_u32(sock_fd) != V4L_STREAM_ID) {
+ 		fprintf(stderr, "unknown protocol ID\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	__u32 version = read_u32(sock_fd);
+ 
+ 	if (!version || version > V4L_STREAM_VERSION) {
+ 		fprintf(stderr, "unknown protocol version %u\n", version);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	for (;;) {
+ 		__u32 packet = read_u32(sock_fd);
+@@ -374,7 +374,7 @@
+ 
+ 		if (packet == V4L_STREAM_PACKET_END) {
+ 			fprintf(stderr, "END packet read\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		if (packet == V4L_STREAM_PACKET_FMT_VIDEO)
+@@ -388,7 +388,7 @@
+ 			n = read(sock_fd, buf, rdsize);
+ 			if (n < 0) {
+ 				fprintf(stderr, "error reading %d bytes\n", sz);
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			sz -= n;
+ 		}
+@@ -399,7 +399,7 @@
+ 
+ 	if (sz != V4L_STREAM_PACKET_FMT_VIDEO_SIZE_FMT) {
+ 		fprintf(stderr, "unsupported FMT_VIDEO size\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	fmt.s_num_planes(read_u32(sock_fd));
+ 	fmt.s_pixelformat(read_u32(sock_fd));
+@@ -419,7 +419,7 @@
+ 
+ 		if (sz != V4L_STREAM_PACKET_FMT_VIDEO_SIZE_FMT_PLANE) {
+ 			fprintf(stderr, "unsupported FMT_VIDEO plane size\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		fmt.s_sizeimage(read_u32(sock_fd), i);
+ 		fmt.s_bytesperline(read_u32(sock_fd), i);
+@@ -686,11 +686,11 @@
+ 		video_device = getDeviceName("/dev/video", video_device);
+ 		if (fd.open(video_device.toUtf8().data(), true) < 0) {
+ 			perror((QString("could not open ") + video_device).toUtf8().data());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		if (!fd.has_vid_cap()) {
+ 			fprintf(stderr, "%s is not a video capture device\n", video_device.toUtf8().data());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		fd.g_fmt(fmt);
+ 
+@@ -798,7 +798,7 @@
+ 			fcc2s(fmt.g_pixelformat()).c_str(),
+ 			pixfmt2s(fmt.g_pixelformat()).c_str());
+ 		if (mode != AppModeSocket)
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		sock_fd = initSocket(port, fmt, pixelaspect);
+ 	}
+ 	win.setPixelAspect(pixelaspect);
+@@ -824,7 +824,7 @@
+ 		q.queue_all(&fd);
+ 		win.setQueue(&q);
+ 		if (fd.streamon())
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 	} else {
+ 		struct tpg_data *tpg = win.getTPG();
+ 
+diff -r -u -d org/utils/rds-ctl/rds-ctl.cpp fix/utils/rds-ctl/rds-ctl.cpp
+--- org/utils/rds-ctl/rds-ctl.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/rds-ctl/rds-ctl.cpp	2026-12-16 23:13:28.731584399 +0000
+@@ -230,7 +230,7 @@
+ 	dp = opendir("/dev");
+ 	if (dp == nullptr) {
+ 		perror ("Couldn't open the directory");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	while ((ep = readdir(dp)))
+ 		if (is_radio_dev(ep->d_name))
+@@ -305,7 +305,7 @@
+ 			break;
+ 		default:
+ 			usage_tuner();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ }
+@@ -615,7 +615,7 @@
+ 	/* create an rds handle for the current device */
+ 	if (!(rds_handle = v4l2_rds_create(params.options[OptRBDS]))) {
+ 		fprintf(stderr, "Failed to init RDS lib: %s\n", strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	/* try to receive and decode RDS data */
+@@ -639,7 +639,7 @@
+ 
+ 	if (argc == 1) {
+ 		usage_hint();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	for (i = 0; long_options[i].name; i++) {
+ 		if (!isalpha(long_options[i].val))
+@@ -848,18 +848,18 @@
+ 	parse_cl(argc, argv);
+ 	if (params.options[OptHelp]) {
+ 		usage();
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 
+ 	/* File Mode: disables all other features, except for RDS decoding */
+ 	if (params.filemode_active) {
+ 		if ((fd = open(params.fd_name, O_RDONLY|O_NONBLOCK)) < 0){
+ 			perror("error opening file");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		read_rds_from_fd(fd);
+ 		close(fd);
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 
+ 	/* Device Mode: open the radio device as read-only and non-blocking */
+@@ -868,7 +868,7 @@
+ 		dev_vec devices = list_devices();
+ 		if (devices.empty()) {
+ 			fprintf(stderr, "No RDS-capable device found\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		strncpy(params.fd_name, devices[0].c_str(), sizeof(params.fd_name));
+ 		params.fd_name[sizeof(params.fd_name) - 1] = '\0';
+@@ -877,7 +877,7 @@
+ 	if ((fd = open(params.fd_name, O_RDONLY | O_NONBLOCK)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", params.fd_name,
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	doioctl(fd, VIDIOC_QUERYCAP, &vcap);
+ 
+@@ -893,5 +893,5 @@
+ 		read_rds_from_fd(fd);
+ 
+ 	close(fd);
+-	std::exit(app_result);
++	exit(app_result);
+ }
+diff -r -u -d org/utils/v4l2-compliance/media-info.cpp fix/utils/v4l2-compliance/media-info.cpp
+--- org/utils/v4l2-compliance/media-info.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-compliance/media-info.cpp	2026-12-16 23:26:23.254056662 +0000
+@@ -622,7 +622,7 @@
+ 
+ 	if (fstat(fd, &sb) == -1) {
+ 		fprintf(stderr, "failed to stat file\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	ent_id = read_topology(media_fd, major(sb.st_rdev), minor(sb.st_rdev),
+diff -r -u -d org/utils/v4l2-compliance/v4l2-compliance.cpp fix/utils/v4l2-compliance/v4l2-compliance.cpp
+--- org/utils/v4l2-compliance/v4l2-compliance.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-compliance/v4l2-compliance.cpp	2026-12-16 23:24:45.366310278 +0000
+@@ -505,7 +505,7 @@
+ {
+ 	restoreState();
+ 	printf("\n");
+-	std::exit(EXIT_FAILURE);
++	exit(EXIT_FAILURE);
+ }
+ 
+ static void determine_codec_mask(struct node &node)
+@@ -1715,7 +1715,7 @@
+ 		switch (ch) {
+ 		case OptHelp:
+ 			usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		case OptSetDevice:
+ 			device = make_devname(optarg, "video", media_bus_info);
+ 			break;
+@@ -1790,7 +1790,7 @@
+ 						color_component = 2;
+ 					else {
+ 						usage();
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 					break;
+ 				case 1:
+@@ -1805,7 +1805,7 @@
+ 					break;
+ 				default:
+ 					usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 			}
+ 			break;
+@@ -1818,7 +1818,7 @@
+ 				show_colors = isatty(STDOUT_FILENO);
+ 			else {
+ 				usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			break;
+ 		case OptNoWarnings:
+@@ -1838,18 +1838,18 @@
+ 			break;
+ 		case OptVersion:
+ 			print_sha();
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 		case ':':
+ 			fprintf(stderr, "Option `%s' requires a value\n",
+ 				argv[optind]);
+ 			usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		case '?':
+ 			if (argv[optind])
+ 				fprintf(stderr, "Unknown argument `%s'\n",
+ 					argv[optind]);
+ 			usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	if (optind < argc) {
+@@ -1858,7 +1858,7 @@
+ 			fprintf(stderr, "%s ", argv[optind++]);
+ 		fprintf(stderr, "\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	print_sha();
+@@ -1872,12 +1872,12 @@
+ 	if (type == MEDIA_TYPE_CANT_STAT) {
+ 		fprintf(stderr, "Cannot open device %s, exiting.\n",
+ 			device.c_str());
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (type == MEDIA_TYPE_UNKNOWN) {
+ 		fprintf(stderr, "Unable to detect what device %s is, exiting.\n",
+ 			device.c_str());
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	node.device = device.c_str();
+@@ -1899,7 +1899,7 @@
+ 	if (fd < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device.c_str(),
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (!expbuf_device.empty()) {
+@@ -1909,7 +1909,7 @@
+ 		if (fd < 0) {
+ 			fprintf(stderr, "Failed to open %s: %s\n", expbuf_device.c_str(),
+ 				strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -1920,5 +1920,5 @@
+ 	if (media_fd >= 0)
+ 		close(media_fd);
+ 
+-	std::exit(app_result);
++	exit(app_result);
+ }
+diff -r -u -d org/utils/v4l2-compliance/v4l2-compliance.h fix/utils/v4l2-compliance/v4l2-compliance.h
+--- org/utils/v4l2-compliance/v4l2-compliance.h	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-compliance/v4l2-compliance.h	2026-12-16 23:24:48.202273454 +0000
+@@ -245,7 +245,7 @@
+ 			       COLOR_BOLD("warn") : "warn",	\
+ 			       __FILE_NAME__, __LINE__, ##args);	\
+ 		if (exit_on_warn)				\
+-			std::exit(EXIT_FAILURE);		\
++			exit(EXIT_FAILURE);		\
+ 	} while (0)
+ 
+ #define warn_once(fmt, args...)				\
+@@ -283,7 +283,7 @@
+ 	printf("\t\t%s: %s(%d): " fmt, show_colors ?			\
+ 	       COLOR_RED("fail") : "fail", __FILE_NAME__, __LINE__, ##args);	\
+ 	if (exit_on_fail)						\
+-		std::exit(EXIT_FAILURE);				\
++		exit(EXIT_FAILURE);				\
+ 	1;								\
+ })
+ 
+diff -r -u -d org/utils/v4l2-ctl/media-info.cpp fix/utils/v4l2-ctl/media-info.cpp
+--- org/utils/v4l2-ctl/media-info.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/media-info.cpp	2026-12-16 23:26:23.254056662 +0000
+@@ -622,7 +622,7 @@
+ 
+ 	if (fstat(fd, &sb) == -1) {
+ 		fprintf(stderr, "failed to stat file\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	ent_id = read_topology(media_fd, major(sb.st_rdev), minor(sb.st_rdev),
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-common.cpp fix/utils/v4l2-ctl/v4l2-ctl-common.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-common.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-common.cpp	2026-12-16 23:12:46.612380403 +0000
+@@ -1007,7 +1007,7 @@
+ 		}
+ 		if (ctrl_str2q.find(s) == ctrl_str2q.end()) {
+ 			fprintf(stderr, "unknown control '%s'\n", s.c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 	for (const auto &set_ctrl : set_ctrls) {
+@@ -1019,7 +1019,7 @@
+ 		}
+ 		if (ctrl_str2q.find(s) == ctrl_str2q.end()) {
+ 			fprintf(stderr, "unknown control '%s'\n", s.c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ }
+@@ -1136,11 +1136,11 @@
+ 		while (*subs != '\0') {
+ 			if (parse_next_subopt(&subs, &value)) {
+ 				common_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			if (std::strchr(value, '=')) {
+ 				common_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			else {
+ 				get_ctrls.push_back(value);
+@@ -1152,7 +1152,7 @@
+ 		while (*subs != '\0') {
+ 			if (parse_next_subopt(&subs, &value)) {
+ 				common_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			if (const char *equal = std::strchr(value, '=')) {
+ 				set_ctrls.emplace_back(std::string(value, (equal - value)),
+@@ -1160,14 +1160,14 @@
+ 			}
+ 			else {
+ 				fprintf(stderr, "control '%s' without '='\n", value);
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+ 	case OptSubset:
+ 		if (parse_subset(optarg)) {
+ 			common_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptSetPriority:
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-edid.cpp fix/utils/v4l2-ctl/v4l2-ctl-edid.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-edid.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-edid.cpp	2026-12-16 23:24:01.324886295 +0000
+@@ -243,7 +243,7 @@
+ 		fprintf(stderr, "edid file error: too long\n");
+ 		free(e->edid);
+ 		e->edid = nullptr;
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	e->edid = static_cast<unsigned char *>(realloc(e->edid, e->blocks * 128));
+ }
+@@ -1215,13 +1215,13 @@
+ 			if (opt == -1) {
+ 				fprintf(stderr, "Invalid suboptions specified\n");
+ 				edid_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			if (value == nullptr && opt <= 8) {
+ 				fprintf(stderr, "No value given to suboption <%s>\n",
+ 					subopts[opt]);
+ 				edid_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			switch (opt) {
+ 			case 1:
+@@ -1270,14 +1270,14 @@
+ 					printf("displayport: DisplayID supporting a DisplayPort interface (1920x1200)\n");
+ 					printf("displayport-with-cta861: DisplayID supporting a DisplayPort interface,\n");
+ 					printf("\tCTA-861 Extension Block (1080p60)\n");
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				} else {
+ 					edid_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				if (file_in) {
+ 					fprintf(stderr, "The edid and file options can't be used together.\n");
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			case 3:
+@@ -1285,7 +1285,7 @@
+ 					file_in = value;
+ 					if (sedid.edid) {
+ 						fprintf(stderr, "The edid and file options can't be used together.\n");
+-						std::exit(EXIT_FAILURE);
++						exit(EXIT_FAILURE);
+ 					}
+ 				}
+ 				break;
+@@ -1296,7 +1296,7 @@
+ 					sformat = RAW;
+ 				} else {
+ 					edid_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			case 5:
+@@ -1369,7 +1369,7 @@
+ 				 fallthrough;
+ 			default:
+ 				 edid_usage();
+-				 std::exit(EXIT_FAILURE);
++				 exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -1405,7 +1405,7 @@
+ 				gedid.start_block = strtoul(value, nullptr, 0);
+ 				if (gedid.start_block > 255) {
+ 					fprintf(stderr, "startblock %d too large, max 255\n", gedid.start_block);
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			case 2:
+@@ -1420,7 +1420,7 @@
+ 					gformat = CARRAY;
+ 				} else {
+ 					edid_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			case 4:
+@@ -1429,7 +1429,7 @@
+ 				break;
+ 			default:
+ 				edid_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		if (gedid.start_block + gedid.blocks > 256)
+@@ -1468,7 +1468,7 @@
+ 			if (!fin) {
+ 				fprintf(stderr, "Failed to open %s: %s\n", file_in,
+ 						strerror(errno));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		if (fin) {
+@@ -1476,7 +1476,7 @@
+ 			if (sedid.blocks == 0) {
+ 				fprintf(stderr, "%s contained an empty EDID, ignoring.\n",
+ 						file_in ? file_in : "stdin");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		if (toggle_cta861_hdr_flags || phys_addr >= 0) {
+@@ -1589,7 +1589,7 @@
+ 			if (!fout) {
+ 				fprintf(stderr, "Failed to open %s: %s\n", file_out,
+ 						strerror(errno));
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		gedid.edid = static_cast<unsigned char *>(malloc(gedid.blocks * 128));
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-meta.cpp fix/utils/v4l2-ctl/v4l2-ctl-meta.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-meta.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-meta.cpp	2026-12-16 23:26:39.022857810 +0000
+@@ -51,7 +51,7 @@
+ 	case OptTryMetaOutFormat:
+ 		if (strlen(optarg) == 0) {
+ 			meta_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		} else if (strlen(optarg) == 4) {
+ 			vfmt.fmt.meta.dataformat = v4l2_fourcc(optarg[0],
+ 					optarg[1], optarg[2], optarg[3]);
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-misc.cpp fix/utils/v4l2-ctl/v4l2-ctl-misc.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-misc.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-misc.cpp	2026-12-16 23:25:17.198898773 +0000
+@@ -214,7 +214,7 @@
+ 			default:
+ 				if (opt < 0 || opt > 15) {
+ 					misc_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				len = strlen(value);
+ 				if (len > sizeof(jpegcomp.APP_data) - 1)
+@@ -250,7 +250,7 @@
+ 				break;
+ 			default:
+ 				misc_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -288,7 +288,7 @@
+ 				break;
+ 			default:
+ 				misc_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-sdr.cpp fix/utils/v4l2-ctl/v4l2-ctl-sdr.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-sdr.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-sdr.cpp	2026-12-16 23:25:26.316781610 +0000
+@@ -36,7 +36,7 @@
+ 	case OptTrySdrOutFormat:
+ 		if (strlen(optarg) == 0) {
+ 			sdr_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		} else if (strlen(optarg) == 4) {
+ 			vfmt.fmt.sdr.pixelformat = v4l2_fourcc(optarg[0],
+ 					optarg[1], optarg[2], optarg[3]);
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-selection.cpp fix/utils/v4l2-ctl/v4l2-ctl-selection.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-selection.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-selection.cpp	2026-12-16 23:20:49.637501459 +0000
+@@ -120,7 +120,7 @@
+ 			break;
+ 		default:
+ 			selection_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ }
+@@ -168,7 +168,7 @@
+ 			if (parse_selection_target(value, vsel.target)) {
+ 				fprintf(stderr, "Unknown selection target\n");
+ 				selection_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			break;
+ 		case 1:
+@@ -194,7 +194,7 @@
+ 		default:
+ 			fprintf(stderr, "Unknown option\n");
+ 			selection_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -246,7 +246,7 @@
+ 			if (parse_selection(optarg, get_sel, gsel)) {
+ 				fprintf(stderr, "Unknown selection target\n");
+ 				selection_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			get_sel_target = gsel.target;
+ 			break;
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-stds.cpp fix/utils/v4l2-ctl/v4l2-ctl-stds.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-stds.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-stds.cpp	2026-12-16 23:20:35.399703951 +0000
+@@ -88,7 +88,7 @@
+ 	}
+ 	fprintf(stderr, "pal specifier not recognised\n");
+ 	stds_usage();
+-	std::exit(EXIT_FAILURE);
++	exit(EXIT_FAILURE);
+ }
+ 
+ static v4l2_std_id parse_secam(const char *secam)
+@@ -110,7 +110,7 @@
+ 	}
+ 	fprintf(stderr, "secam specifier not recognised\n");
+ 	stds_usage();
+-	std::exit(EXIT_FAILURE);
++	exit(EXIT_FAILURE);
+ }
+ 
+ static v4l2_std_id parse_ntsc(const char *ntsc)
+@@ -127,7 +127,7 @@
+ 	}
+ 	fprintf(stderr, "ntsc specifier not recognised\n");
+ 	stds_usage();
+-	std::exit(EXIT_FAILURE);
++	exit(EXIT_FAILURE);
+ }
+ 
+ enum timing_opts {
+@@ -190,13 +190,13 @@
+ 	if (opt == -1) {
+ 		fprintf(stderr, "Invalid suboptions specified\n");
+ 		stds_usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (opt_str == nullptr && opt != CVT && opt != GTF && opt != CLEAR) {
+ 		fprintf(stderr, "No value given to suboption <%s>\n",
+ 				subopt_list[opt]);
+ 		stds_usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	if (opt_str)
+@@ -255,7 +255,7 @@
+ 
+ 	if (!timings_valid) {
+ 		stds_usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ }
+ 
+@@ -342,7 +342,7 @@
+ 			break;
+ 		default:
+ 			stds_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		set_dv_timing_opts |= 1 << opt;
+ 	}
+@@ -450,7 +450,7 @@
+ 		} else {
+ 			fprintf(stderr, "Unknown standard '%s'\n", optarg);
+ 			stds_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptSetDvBtTimings:
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-streaming.cpp fix/utils/v4l2-ctl/v4l2-ctl-streaming.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-streaming.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-streaming.cpp	2026-12-16 23:20:23.630872316 +0000
+@@ -743,7 +743,7 @@
+ 				fallthrough;
+ 			default:
+ 				streaming_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -1787,12 +1787,12 @@
+ 	host_fd_to = socket(AF_INET, SOCK_STREAM, 0);
+ 	if (host_fd_to < 0) {
+ 		fprintf(stderr, "cannot open socket");
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 	server = gethostbyname(host_to);
+ 	if (server == nullptr) {
+ 		fprintf(stderr, "no such host %s\n", host_to);
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 	memset(reinterpret_cast<char *>(&serv_addr), 0, sizeof(serv_addr));
+ 	serv_addr.sin_family = AF_INET;
+@@ -1802,7 +1802,7 @@
+ 	serv_addr.sin_port = htons(host_port_to);
+ 	if (connect(host_fd_to, reinterpret_cast<struct sockaddr *>(&serv_addr), sizeof(serv_addr)) < 0) {
+ 		fprintf(stderr, "could not connect\n");
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 	fout = fdopen(host_fd_to, "a");
+ 	write_u32(fout, V4L_STREAM_ID);
+@@ -2055,30 +2055,30 @@
+ 	listen_fd = socket(AF_INET, SOCK_STREAM, 0);
+ 	if (listen_fd < 0) {
+ 		fprintf(stderr, "could not opening socket\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	serv_addr.sin_family = AF_INET;
+ 	serv_addr.sin_addr.s_addr = INADDR_ANY;
+ 	serv_addr.sin_port = htons(host_port_from);
+ 	if (bind(listen_fd, reinterpret_cast<struct sockaddr *>(&serv_addr), sizeof(serv_addr)) < 0) {
+ 		fprintf(stderr, "could not bind\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	listen(listen_fd, 1);
+ 	clilen = sizeof(cli_addr);
+ 	host_fd_from = accept(listen_fd, reinterpret_cast<struct sockaddr *>(&cli_addr), &clilen);
+ 	if (host_fd_from < 0) {
+ 		fprintf(stderr, "could not accept\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	fin = fdopen(host_fd_from, "r");
+ 	if (read_u32(fin) != V4L_STREAM_ID) {
+ 		fprintf(stderr, "unknown protocol ID\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (read_u32(fin) != V4L_STREAM_VERSION) {
+ 		fprintf(stderr, "unknown protocol version\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	for (;;) {
+ 		__u32 packet = read_u32(fin);
+@@ -2086,7 +2086,7 @@
+ 
+ 		if (packet == V4L_STREAM_PACKET_END) {
+ 			fprintf(stderr, "END packet read\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		if (packet == V4L_STREAM_PACKET_FMT_VIDEO)
+@@ -2100,7 +2100,7 @@
+ 			n = fread(buf, 1, rdsize, fin);
+ 			if (n < 0) {
+ 				fprintf(stderr, "error reading %d bytes\n", sz);
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			sz -= n;
+ 		}
+@@ -2113,7 +2113,7 @@
+ 
+ 	if (sz != V4L_STREAM_PACKET_FMT_VIDEO_SIZE_FMT) {
+ 		fprintf(stderr, "unsupported FMT_VIDEO size\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	cfmt.s_num_planes(read_u32(fin));
+ 	cfmt.s_pixelformat(read_u32(fin));
+@@ -2141,7 +2141,7 @@
+ 
+ 		if (sz != V4L_STREAM_PACKET_FMT_VIDEO_SIZE_FMT_PLANE) {
+ 			fprintf(stderr, "unsupported FMT_VIDEO plane size\n");
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		cfmt.s_sizeimage(read_u32(fin), i);
+ 		cfmt.s_bytesperline(read_u32(fin), i);
+@@ -2149,7 +2149,7 @@
+ 	}
+ 	if (fd.s_fmt(cfmt)) {
+ 		fprintf(stderr, "failed to set new format\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	return fin;
+ }
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-subdev.cpp fix/utils/v4l2-ctl/v4l2-ctl-subdev.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-subdev.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-subdev.cpp	2026-12-16 23:14:42.567251487 +0000
+@@ -146,7 +146,7 @@
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -172,7 +172,7 @@
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -206,7 +206,7 @@
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -235,7 +235,7 @@
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -261,13 +261,13 @@
+ 				if (parse_selection_target(value, target)) {
+ 					fprintf(stderr, "Unknown selection target\n");
+ 					subdev_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				get_sel_target = target;
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -296,7 +296,7 @@
+ 				break;
+ 			default:
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -369,7 +369,7 @@
+ 			default:
+ 				fprintf(stderr, "Unknown option\n");
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -395,7 +395,7 @@
+ 				if (parse_selection_target(value, vsel.target)) {
+ 					fprintf(stderr, "Unknown selection target\n");
+ 					subdev_usage();
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			case 1:
+@@ -427,7 +427,7 @@
+ 			default:
+ 				fprintf(stderr, "Unknown option\n");
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -455,7 +455,7 @@
+ 			default:
+ 				fprintf(stderr, "Unknown option\n");
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -485,13 +485,13 @@
+ 				free(ref);
+ 				fprintf(stderr, "Invalid route information specified\n");
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 
+ 			if (flags & ~(V4L2_SUBDEV_ROUTE_FL_ACTIVE)) {
+ 				fprintf(stderr, "Invalid route flags specified: %#x\n", flags);
+ 				subdev_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 
+ 			r->flags = flags;
+@@ -669,7 +669,7 @@
+ 		if (set_fps <= 0) {
+ 			fprintf(stderr, "invalid fps %f\n", set_fps);
+ 			subdev_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		fival.interval.numerator = 1000;
+ 		fival.interval.denominator = static_cast<uint32_t>(set_fps * fival.interval.numerator);
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-tuner.cpp fix/utils/v4l2-ctl/v4l2-ctl-tuner.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-tuner.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-tuner.cpp	2026-12-16 23:16:17.868633740 +0000
+@@ -78,7 +78,7 @@
+ 			break;
+ 		default:
+ 			tuner_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ }
+@@ -103,7 +103,7 @@
+ 		else {
+ 			fprintf(stderr, "Unknown audio mode\n");
+ 			tuner_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptSetModulator:
+@@ -125,7 +125,7 @@
+ 		else {
+ 			fprintf(stderr, "Unknown txsubchans value\n");
+ 			tuner_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptFreqSeek:
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-vbi.cpp fix/utils/v4l2-ctl/v4l2-ctl-vbi.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-vbi.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-vbi.cpp	2026-12-16 23:20:12.974025558 +0000
+@@ -81,7 +81,7 @@
+ 		if (optarg[0] == 0) {
+ 			fprintf(stderr, "empty string\n");
+ 			vbi_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		while (*optarg) {
+ 			subs = std::strchr(optarg, ',');
+@@ -111,7 +111,7 @@
+ 		if (found_off && sliced->fmt.sliced.service_set) {
+ 			fprintf(stderr, "Sliced VBI mode 'off' cannot be combined with other modes\n");
+ 			vbi_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptSetVbiOutFormat:
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-vidcap.cpp fix/utils/v4l2-ctl/v4l2-ctl-vidcap.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-vidcap.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-vidcap.cpp	2026-12-16 23:19:21.568775839 +0000
+@@ -114,7 +114,7 @@
+ 				sizeimage);
+ 		if (!set_fmts) {
+ 			vidcap_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptListFormats:
+@@ -137,7 +137,7 @@
+ 			frmsize.pixel_format = strtoul(optarg, nullptr, 0);
+ 		} else {
+ 			fprintf(stderr, "The pixelformat '%s' is invalid\n", optarg);
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptListFrameIntervals:
+@@ -169,12 +169,12 @@
+ 					frmival.pixel_format = strtoul(value, nullptr, 0);
+ 				} else {
+ 					fprintf(stderr, "The pixelformat '%s' is invalid\n", optarg);
+-					std::exit(EXIT_FAILURE);
++					exit(EXIT_FAILURE);
+ 				}
+ 				break;
+ 			default:
+ 				vidcap_usage();
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		break;
+@@ -361,14 +361,14 @@
+ 						  false, is_multiplanar);
+ 			if (!frmsize.pixel_format) {
+ 				fprintf(stderr, "The pixelformat index was invalid\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		if (!valid_pixel_format(fd.g_fd(), frmsize.pixel_format, false, is_multiplanar) &&
+ 		    !valid_pixel_format(fd.g_fd(), frmsize.pixel_format, true, is_multiplanar)) {
+ 			fprintf(stderr, "The pixelformat '%s' is invalid\n",
+ 				fcc2s(frmsize.pixel_format).c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		printf("ioctl: VIDIOC_ENUM_FRAMESIZES\n");
+@@ -386,13 +386,13 @@
+ 						  false, is_multiplanar);
+ 			if (!frmival.pixel_format) {
+ 				fprintf(stderr, "The pixelformat index was invalid\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 		}
+ 		if (!valid_pixel_format(fd.g_fd(), frmival.pixel_format, false, is_multiplanar)) {
+ 			fprintf(stderr, "The pixelformat '%s' is invalid\n",
+ 				fcc2s(frmival.pixel_format).c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 
+ 		printf("ioctl: VIDIOC_ENUM_FRAMEINTERVALS\n");
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl-vidout.cpp fix/utils/v4l2-ctl/v4l2-ctl-vidout.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl-vidout.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl-vidout.cpp	2026-12-16 23:20:02.331179369 +0000
+@@ -95,7 +95,7 @@
+ 				sizeimage);
+ 		if (!set_fmts_out) {
+ 			vidcap_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		break;
+ 	case OptListOutFormats:
+@@ -207,7 +207,7 @@
+ 						fcc2s(pixfmt).c_str());
+ 				else
+ 					fprintf(stderr, "The pixelformat index was invalid\n");
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 
+ 			if (options[OptSetVideoOutFormat])
+diff -r -u -d org/utils/v4l2-ctl/v4l2-ctl.cpp fix/utils/v4l2-ctl/v4l2-ctl.cpp
+--- org/utils/v4l2-ctl/v4l2-ctl.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-ctl/v4l2-ctl.cpp	2026-12-16 23:18:11.327833385 +0000
+@@ -816,7 +816,7 @@
+ 				pixelformat = strtoul(value, nullptr, 0);
+ 			} else {
+ 				fprintf(stderr, "The pixelformat '%s' is invalid\n", value);
+-				std::exit(EXIT_FAILURE);
++				exit(EXIT_FAILURE);
+ 			}
+ 			fmts |= FmtPixelFormat;
+ 			break;
+@@ -955,7 +955,7 @@
+ 		if (event == V4L2_EVENT_CTRL) {
+ 			fprintf(stderr, "Missing control name for ctrl event, use ctrl=<name>\n");
+ 			misc_usage();
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	} else if (!strcmp(e, "eos")) {
+ 		event = V4L2_EVENT_EOS;
+@@ -978,7 +978,7 @@
+ 	if (event == 0) {
+ 		fprintf(stderr, "Unknown event\n");
+ 		misc_usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	return event;
+ }
+@@ -1321,7 +1321,7 @@
+ 	if (type == MEDIA_TYPE_CANT_STAT) {
+ 		fprintf(stderr, "Cannot open device %s, exiting.\n",
+ 			device);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	switch (type) {
+@@ -1341,7 +1341,7 @@
+ 	if (type == MEDIA_TYPE_UNKNOWN) {
+ 		fprintf(stderr, "Unable to detect what device %s is, exiting.\n",
+ 			device);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	is_subdev = type == MEDIA_TYPE_SUBDEV;
+ 	if (is_subdev)
+@@ -1358,14 +1358,14 @@
+ 	if (fd < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device,
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	c_fd.s_trace(options[OptSilent] ? 0 : (verbose ? 2 : 1));
+ 
+ 	if (!is_subdev && doioctl(fd, VIDIOC_QUERYCAP, &vcap)) {
+ 		fprintf(stderr, "%s: not a v4l2 node\n", device);
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	} else if (is_subdev) {
+ 		// This ioctl was introduced in kernel 5.10, so don't
+ 		// exit if this ioctl returns an error.
+@@ -1398,12 +1398,12 @@
+ 		if (out_fd < 0) {
+ 			fprintf(stderr, "Failed to open %s: %s\n", out_device,
+ 					strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		c_out_fd.s_trace(options[OptSilent] ? 0 : (verbose ? 2 : 1));
+ 		if (doioctl(out_fd, VIDIOC_QUERYCAP, &vcap)) {
+ 			fprintf(stderr, "%s: not a v4l2 node\n", out_device);
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		out_capabilities = vcap.capabilities;
+ 		if (out_capabilities & V4L2_CAP_DEVICE_CAPS)
+@@ -1417,12 +1417,12 @@
+ 		if (exp_fd < 0) {
+ 			fprintf(stderr, "Failed to open %s: %s\n", export_device,
+ 					strerror(errno));
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 		c_exp_fd.s_trace(options[OptSilent] ? 0 : (verbose ? 2 : 1));
+ 		if (doioctl(exp_fd, VIDIOC_QUERYCAP, &vcap)) {
+ 			fprintf(stderr, "%s: not a v4l2 node\n", export_device);
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -1434,7 +1434,7 @@
+ 		e.id = common_find_ctrl_id(e.name.c_str());
+ 		if (!e.id) {
+ 			fprintf(stderr, "unknown control '%s'\n", e.name.c_str());
+-			std::exit(EXIT_FAILURE);
++			exit(EXIT_FAILURE);
+ 		}
+ 	}
+ 
+@@ -1638,5 +1638,5 @@
+ 	// --all sets --silent to avoid ioctl errors to be shown when an ioctl
+ 	// is not implemented by the driver. Which is fine, but we shouldn't
+ 	// return an application error in that specific case.
+-	std::exit(options[OptAll] ? 0 : app_result);
++	exit(options[OptAll] ? 0 : app_result);
+ }
+diff -r -u -d org/utils/v4l2-dbg/v4l2-dbg.cpp fix/utils/v4l2-dbg/v4l2-dbg.cpp
+--- org/utils/v4l2-dbg/v4l2-dbg.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-dbg/v4l2-dbg.cpp	2026-12-16 23:17:56.850056433 +0000
+@@ -307,13 +307,13 @@
+ 	if (opt == -1) {
+ 		fprintf(stderr, "Invalid suboptions specified\n");
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	if (*value == nullptr) {
+ 		fprintf(stderr, "No value given to suboption <%s>\n",
+ 				subopts[opt]);
+ 		usage();
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 	return opt;
+ }
+@@ -349,7 +349,7 @@
+ 
+ 	if (argc == 1) {
+ 		usage();
+-		std::exit(EXIT_SUCCESS);
++		exit(EXIT_SUCCESS);
+ 	}
+ 	for (i = 0; long_options[i].name; i++) {
+ 		if (!isalpha(long_options[i].val))
+@@ -387,7 +387,7 @@
+ 		switch (ch) {
+ 		case OptHelp:
+ 			usage();
+-			std::exit(EXIT_SUCCESS);
++			exit(EXIT_SUCCESS);
+ 
+ 		case OptSetDevice:
+ 			device = optarg;
+@@ -471,7 +471,7 @@
+ 	if ((fd = open(device, O_RDWR)) < 0) {
+ 		fprintf(stderr, "Failed to open %s: %s\n", device,
+ 			strerror(errno));
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	doioctl(fd, VIDIOC_QUERYCAP, &vcap, "VIDIOC_QUERYCAP");
+@@ -726,5 +726,5 @@
+ 	}
+ 
+ 	close(fd);
+-	std::exit(EXIT_SUCCESS);
++	exit(EXIT_SUCCESS);
+ }
+diff -r -u -d org/utils/v4l2-tracer/media-info.cpp fix/utils/v4l2-tracer/media-info.cpp
+--- org/utils/v4l2-tracer/media-info.cpp	2025-10-05 09:51:26.000000000 +0000
++++ fix/utils/v4l2-tracer/media-info.cpp	2026-12-16 23:26:23.254056662 +0000
+@@ -622,7 +622,7 @@
+ 
+ 	if (fstat(fd, &sb) == -1) {
+ 		fprintf(stderr, "failed to stat file\n");
+-		std::exit(EXIT_FAILURE);
++		exit(EXIT_FAILURE);
+ 	}
+ 
+ 	ent_id = read_topology(media_fd, major(sb.st_rdev), minor(sb.st_rdev),

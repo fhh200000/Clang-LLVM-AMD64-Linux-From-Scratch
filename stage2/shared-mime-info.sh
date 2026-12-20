@@ -1,4 +1,4 @@
-export SOURCE_VERSION=2.4
+export SOURCE_VERSION=2.5.1
 export SOURCE_NAME=shared-mime-info-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.56.0
+export SOURCE_VERSION=1.58.1
 export SOURCE_NAME=NetworkManager-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/${SOURCE_VERSION}/downloads/${SOURCE_NAME}.tar.xz
+	wget https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/${SOURCE_VERSION}/downloads/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -20,6 +20,7 @@ prebuild() {
 		-D selinux=false            \
 		-D qt=false                 \
 		-D session_tracking=systemd \
+		-D clat=false               \
 		-D man=false
 }
 
@@ -46,9 +47,9 @@ EOF
 
 	cat > /usr/share/polkit-1/rules.d/org.freedesktop.NetworkManager.rules << "EOF"
 polkit.addRule(function(action, subject) {
-    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.isInGroup("netdev")) {
-        return polkit.Result.YES;
-    }
+	if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.isInGroup("netdev")) {
+	return polkit.Result.YES;
+	}
 });
 EOF
 	systemctl enable NetworkManager

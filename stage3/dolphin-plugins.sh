@@ -1,9 +1,9 @@
-export SOURCE_VERSION=26.04.2
+export SOURCE_VERSION=26.12.0
 export SOURCE_NAME=dolphin-plugins-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.kde.org/stable/release-service/${SOURCE_VERSION}/src/${SOURCE_NAME}.tar.xz
+	wget https://download.kde.org/stable/release-service/${SOURCE_VERSION}/src/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -13,7 +13,7 @@ prebuild() {
 		-D CMAKE_BUILD_TYPE=Release         \
 		-D BUILD_TESTING=OFF                \
 		-D HAVE_X11=FALSE                   \
-		-W no-dev ..
+		-W no-author ..
 }
 build() {
 	make -j$(nproc)

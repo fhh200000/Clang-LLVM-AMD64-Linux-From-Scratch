@@ -3,7 +3,7 @@ export SOURCE_NAME=keyutils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/${SOURCE_NAME}.tar.gz
+	wget https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
@@ -13,7 +13,7 @@ prebuild() {
 
 build() {
 	pushd ..
-	sed -i 's/-Werror/-Werror -Wno-unused-function/g' Makefile
+	sed -i 's/-Werror/-Werror -Wno-unused-function -Wno-unused-but-set-global/g' Makefile
 	LDFLAGS="-Wl,--undefined-version" make -j$(nproc)
 	ret=$?
 	popd

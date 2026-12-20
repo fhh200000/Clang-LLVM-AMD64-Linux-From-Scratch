@@ -1,9 +1,9 @@
-export SOURCE_VERSION=3.3.10
+export SOURCE_VERSION=3.3.11
 export SOURCE_NAME=fftw-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.fftw.org/${SOURCE_NAME}.tar.gz
+	wget https://www.fftw.org/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 
@@ -26,20 +26,20 @@ install() {
 	make clean &&
 
 	../configure --prefix=/usr    \
-            --enable-shared  \
-            --disable-static \
-            --enable-threads \
-            --enable-sse2    \
-            --enable-avx     \
-            --enable-avx2    \
-            --enable-float
+	--enable-shared  \
+	--disable-static \
+	--enable-threads \
+	--enable-sse2    \
+	--enable-avx     \
+	--enable-avx2    \
+	--enable-float
 	make -j$(nproc)
 	make install
 	../configure --prefix=/usr    \
-            --enable-shared  \
-            --disable-static \
-            --enable-threads \
-            --enable-long-double
+	--enable-shared  \
+	--disable-static \
+	--enable-threads \
+	--enable-long-double
 	make -j$(nproc)
 	make install
 }

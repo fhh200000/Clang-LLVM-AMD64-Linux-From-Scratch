@@ -1,9 +1,9 @@
-export SOURCE_VERSION=3.1.3
+export SOURCE_VERSION=3.2.1
 export SOURCE_NAME=libjpeg-turbo-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

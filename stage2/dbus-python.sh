@@ -3,7 +3,7 @@ export SOURCE_NAME=dbus-python-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://dbus.freedesktop.org/releases/dbus-python//${SOURCE_NAME}.tar.xz
+	wget https://dbus.freedesktop.org/releases/dbus-python//${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

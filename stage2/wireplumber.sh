@@ -1,9 +1,9 @@
-export SOURCE_VERSION=0.5.13
+export SOURCE_VERSION=0.5.21
 export SOURCE_NAME=wireplumber-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
+	wget https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

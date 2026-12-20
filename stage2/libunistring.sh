@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.4.1
+export SOURCE_VERSION=1.5
 export SOURCE_NAME=libunistring-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://ftpmirror.gnu.org/libunistring/${SOURCE_NAME}.tar.xz
+	wget https://ftpmirror.gnu.org/libunistring/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -13,7 +13,7 @@ prebuild() {
 	popd
 	../configure --prefix=/usr    \
 		--disable-static \
-		--docdir=/usr/share/doc/libunistring-1.4.1
+		--docdir=/usr/share/doc/libunistring-${SOURCE_VERSION}
 }
 
 build() {

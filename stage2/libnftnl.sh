@@ -3,7 +3,7 @@ export SOURCE_NAME=libnftnl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://netfilter.org/projects/libnftnl/files/${SOURCE_NAME}.tar.xz
+	wget https://netfilter.org/projects/libnftnl/files/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

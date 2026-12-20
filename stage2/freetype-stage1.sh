@@ -1,9 +1,9 @@
-export SOURCE_VERSION=2.14.1
+export SOURCE_VERSION=2.15.0
 export SOURCE_NAME=freetype-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://downloads.sourceforge.net/freetype/${SOURCE_NAME}.tar.xz
+	wget https://downloads.sourceforge.net/freetype/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -14,8 +14,8 @@ prebuild() {
 		-i include/freetype/config/ftoption.h
 	popd
 	../configure --prefix=/usr            \
-            --disable-static         \
-            --enable-freetype-config \
+	--disable-static         \
+	--enable-freetype-config \
 	    --with-harfbuzz=no
 }
 

@@ -3,7 +3,7 @@ export SOURCE_NAME=libmnl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://netfilter.org/projects/libmnl/files/${SOURCE_NAME}.tar.bz2
+	wget https://netfilter.org/projects/libmnl/files/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

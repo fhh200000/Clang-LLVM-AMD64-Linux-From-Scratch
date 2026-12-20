@@ -18,6 +18,6 @@ build() {
 }
 
 install() {
-        ninja install
+	ninja install
 }
 

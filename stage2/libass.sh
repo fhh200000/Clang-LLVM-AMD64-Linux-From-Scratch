@@ -1,4 +1,4 @@
-export SOURCE_VERSION=0.17.4
+export SOURCE_VERSION=0.17.5
 export SOURCE_NAME=libass-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

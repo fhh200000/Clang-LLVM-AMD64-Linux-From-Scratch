@@ -3,7 +3,7 @@ export SOURCE_NAME=libogg-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://downloads.xiph.org/releases/ogg/${SOURCE_NAME}.tar.xz
+	wget https://downloads.xiph.org/releases/ogg/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

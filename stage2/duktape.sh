@@ -3,7 +3,7 @@ export SOURCE_NAME=duktape-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://duktape.org/${SOURCE_NAME}.tar.xz
+	wget https://duktape.org/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

@@ -3,7 +3,7 @@ export SOURCE_NAME=libndp-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget http://libndp.org/files/${SOURCE_NAME}.tar.gz
+	wget http://libndp.org/files/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

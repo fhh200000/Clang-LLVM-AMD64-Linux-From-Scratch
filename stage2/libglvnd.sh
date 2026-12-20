@@ -3,7 +3,7 @@ export SOURCE_NAME=libglvnd-v${SOURCE_VERSION}-faa23f21fc677af5792825dc30cb1ccef
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v${SOURCE_VERSION}/libglvnd-${SOURCE_VERSION}.tar.gz
+	wget https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v${SOURCE_VERSION}/libglvnd-${SOURCE_VERSION}.tar.gz
 	tar -xf libglvnd-${SOURCE_VERSION}.tar.gz
 }
 

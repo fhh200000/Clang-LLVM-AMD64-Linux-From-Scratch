@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="20260214.001"
+export SOURCE_VERSION="20260617.001"
 export SOURCE_NAME=Business-ISBN-Data-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

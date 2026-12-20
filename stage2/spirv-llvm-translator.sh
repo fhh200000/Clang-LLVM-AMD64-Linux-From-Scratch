@@ -1,9 +1,9 @@
-export SOURCE_VERSION=22.1.3
+export SOURCE_VERSION=23.1.4
 export SOURCE_NAME=SPIRV-LLVM-Translator-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

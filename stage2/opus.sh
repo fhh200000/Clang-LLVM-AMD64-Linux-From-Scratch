@@ -3,7 +3,7 @@ export SOURCE_NAME=opus-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://downloads.xiph.org/releases/opus/${SOURCE_NAME}.tar.gz
+	wget https://downloads.xiph.org/releases/opus/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

@@ -1,9 +1,9 @@
-export SOURCE_VERSION=8.18.0
+export SOURCE_VERSION=8.24.0
 export SOURCE_NAME=curl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://curl.se/download/${SOURCE_NAME}.tar.xz
+	wget https://curl.se/download/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -25,6 +25,6 @@ install() {
 		-name \*.1       -o  \
 		-name \*.3       -o  \
 		-name CMakeLists.txt \) -delete &&
-	cp -v -R docs -T /usr/share/doc/curl-8.18.0
+	cp -v -R docs -T /usr/share/doc/curl-${SOURCE_VERSION}
 }
 

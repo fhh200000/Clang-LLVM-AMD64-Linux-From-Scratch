@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.2.0
+export SOURCE_VERSION=1.2.1
 export SOURCE_NAME=brotli-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/google/brotli/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/google/brotli/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

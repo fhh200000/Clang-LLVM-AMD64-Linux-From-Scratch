@@ -3,7 +3,7 @@ export SOURCE_NAME=docbook-xml-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://archive.docbook.org/xml/${SOURCE_VERSION}/${SOURCE_NAME}.zip
+	wget https://archive.docbook.org/xml/${SOURCE_VERSION}/${SOURCE_NAME}.zip
 	mkdir ${SOURCE_NAME}
 	pushd ${SOURCE_NAME}
 	unzip ../${SOURCE_NAME}.zip
@@ -23,8 +23,8 @@ install() {
 	/usr/bin/install -v -d -m755 /usr/share/xml/docbook/xml-dtd-4.5 &&
 	/usr/bin/install -v -d -m755 /etc/xml                           &&
 	cp -v -af --no-preserve=ownership                      \
-    	catalog.xml docbook.cat *.dtd ent/ *.mod           \
-    	/usr/share/xml/docbook/xml-dtd-4.5
+		catalog.xml docbook.cat *.dtd ent/ *.mod           \
+		/usr/share/xml/docbook/xml-dtd-4.5
 
 	xmlcatalog --noout --add "rewriteSystem"        \
 		"http://www.oasis-open.org/docbook/xml/4.5" \

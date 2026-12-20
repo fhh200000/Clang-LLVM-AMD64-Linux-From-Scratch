@@ -3,11 +3,14 @@ export SOURCE_NAME=v4l-utils-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.linuxtv.org/downloads/v4l-utils/${SOURCE_NAME}.tar.xz
+	wget https://www.linuxtv.org/downloads/v4l-utils/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/v4l-utils-fix-clang-build.patch
+	popd
 	meson setup ..            \
 		--prefix=/usr       \
 		--buildtype=release \

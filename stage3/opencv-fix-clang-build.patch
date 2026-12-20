@@ -1,0 +1,26 @@
+diff -r -u -d org/modules/core/include/opencv2/core/private.hpp fix/modules/core/include/opencv2/core/private.hpp
+--- org/modules/core/include/opencv2/core/private.hpp	2025-12-30 07:52:05.000000000 +0000
++++ fix/modules/core/include/opencv2/core/private.hpp	2026-12-19 10:16:23.746429721 +0000
+@@ -47,7 +47,9 @@
+ #ifndef __OPENCV_BUILD
+ #  error this is a private header which should not be used from outside of the OpenCV library
+ #endif
+-
++#include <iterator>
++#include <atomic>
++using std::back_inserter;
+ #include "opencv2/core.hpp"
+ #include "cvconfig.h"
+ 
+--- org/modules/gapi/include/opencv2/gapi/opencv_includes.hpp	2025-12-30 07:52:05.000000000 +0000
++++ fix/modules/gapi/include/opencv2/gapi/opencv_includes.hpp	2026-12-19 11:19:59.064875626 +0000
+@@ -14,6 +14,9 @@
+ #  include <opencv2/core/cvdef.h>
+ #  include <opencv2/core/types.hpp>
+ #  include <opencv2/core/base.hpp>
++#include <iterator>
++#include <atomic>
++using std::back_inserter;
+ #define GAPI_OWN_TYPES_LIST     cv::gapi::own::Rect,                           \
+                                 cv::gapi::own::Size,                           \
+                                 cv::gapi::own::Point,                          \

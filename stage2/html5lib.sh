@@ -3,7 +3,7 @@ export SOURCE_NAME=html5lib-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://files.pythonhosted.org/packages/source/h/html5lib/${SOURCE_NAME}.tar.gz
+	wget https://files.pythonhosted.org/packages/source/h/html5lib/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 	wget https://www.linuxfromscratch.org/patches/blfs/13.0/html5lib-1.1-python_3.14_buildfix-1.patch
 }

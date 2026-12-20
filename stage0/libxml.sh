@@ -11,19 +11,21 @@ download() {
 
 prebuild() {
 	CC="clang --sysroot=${LFS}" CXX="clang++ --sysroot=${LFS}" \
-		../configure --prefix=/usr                \
-		--host=$LFS_TGT              \
-		--disable-static 
+		meson setup ..          \
+			--prefix=/usr       \
+			--buildtype=release \
+			-D history=enabled  \
+			-D icu=enabled 
 	return $?
 }
 
 build() {
-	make -j$(nproc)
+	ninja
 	return $?
 }
 
 install() {
-	make DESTDIR=$LFS install
+	DESTDIR=$LFS ninja install
 	ret=$?
 	sed "s/--static/--shared/" -i ${LFS}/usr/bin/xml2-config
 	return $ret

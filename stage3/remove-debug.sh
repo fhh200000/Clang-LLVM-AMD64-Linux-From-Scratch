@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="13.0"
+export SOURCE_VERSION="13.1"
 export SOURCE_NAME=remove-debug-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

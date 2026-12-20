@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.03.38"
+export SOURCE_VERSION="2.03.44"
 export SOURCE_NAME=LVM2.${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -9,11 +9,12 @@ download() {
 	tar -xf ${SOURCE_NAME}.tgz
 }
 
-prebuild() {	
+prebuild() {
+	touch ../man/lvm-{index,categories,args}.7_gen
 	../configure --prefix=/usr       \
-            --enable-cmdlib     \
-            --enable-pkgconfig  \
-            --enable-udev_sync
+	--enable-cmdlib     \
+	--enable-pkgconfig  \
+	--enable-udev_sync
 }
 
 build() {

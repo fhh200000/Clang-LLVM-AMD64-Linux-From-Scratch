@@ -3,11 +3,14 @@ export SOURCE_NAME=libxslt-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/libxslt/1.1/${SOURCE_NAME}.tar.xz
+	wget https://download.gnome.org/sources/libxslt/1.1/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
 prebuild() {
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/libxslt-use-default-path.patch
+	popd
 	../configure --prefix=/usr    \
 		--disable-static \
 		--without-python \

@@ -1,11 +1,11 @@
-export SOURCE_VERSION=5.4.8
+export SOURCE_VERSION=5.5.1
 export SOURCE_NAME=lua-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.lua.org/ftp/${SOURCE_NAME}.tar.gz
+	wget https://www.lua.org/ftp/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
-	wget https://www.linuxfromscratch.org/patches/blfs/13.0/lua-${SOURCE_VERSION}-shared_library-1.patch
+	wget https://www.linuxfromscratch.org/patches/blfs/svn/lua-${SOURCE_VERSION}-shared_library-1.patch
 }
 
 prebuild() {
@@ -14,8 +14,8 @@ prebuild() {
 	ln -s /usr/bin/cc overlay/gcc
 	ln -s /usr/bin/c++ overlay/g++
 	cat > lua.pc << "EOF"
-V=5.4
-R=5.4.8
+V=5.5
+R=5.5.1
 
 prefix=/usr
 INSTALL_BIN=${prefix}/bin
@@ -35,7 +35,7 @@ Requires:
 Libs: -L${libdir} -llua -lm -ldl
 Cflags: -I${includedir}
 EOF
-	patch -Np1 -i ../lua-5.4.8-shared_library-1.patch
+	patch -Np1 -i ../lua-${SOURCE_VERSION}-shared_library-1.patch
 	popd
 }
 
@@ -44,7 +44,7 @@ build() {
 	PATH=${PATH}:$(realpath overlay) make INSTALL_TOP=/usr                \
 		INSTALL_DATA="cp -d"            \
 		INSTALL_MAN=/usr/share/man/man1 \
-		TO_LIB="liblua.so liblua.so.5.4 liblua.so.5.4.8"
+		TO_LIB="liblua.so liblua.so.5.5 liblua.so.${SOURCE_VERSION}"
 	ret=$?
 	popd
 	return $ret
@@ -55,11 +55,11 @@ install() {
 	PATH=${PATH}:$(realpath overlay) make INSTALL_TOP=/usr                \
 		INSTALL_DATA="cp -d"            \
 		INSTALL_MAN=/usr/share/man/man1 \
-		TO_LIB="liblua.so liblua.so.5.4 liblua.so.5.4.8" \
+		TO_LIB="liblua.so liblua.so.5.5 liblua.so.${SOURCE_VERSION}" \
 		install
 	ret=$?
-	mkdir -pv                      /usr/share/doc/lua-5.4.8 &&
-	cp -v doc/*.{html,css,gif,png} /usr/share/doc/lua-5.4.8 &&
+	mkdir -pv                      /usr/share/doc/lua-${SOURCE_VERSION} &&
+	cp -v doc/*.{html,css,png} /usr/share/doc/lua-${SOURCE_VERSION} &&
 	/usr/bin/install -v -m644 -D lua.pc /usr/lib/pkgconfig/lua.pc
 	popd
 	return $ret

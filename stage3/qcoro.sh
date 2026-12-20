@@ -15,14 +15,14 @@ prebuild() {
 		-D BUILD_TESTING=OFF            \
 		-D QCORO_BUILD_EXAMPLES=OFF     \
 		-D BUILD_SHARED_LIBS=ON         \
-		-G Ninja .. 
+		..
 }
 
 build() {
-	ninja
+	make -j$(nproc)
 }
 
 install() {
-	ninja install
+	make install
 }
 

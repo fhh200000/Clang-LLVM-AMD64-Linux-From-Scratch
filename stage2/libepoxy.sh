@@ -3,7 +3,7 @@ export SOURCE_NAME=libepoxy-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/libepoxy/1.5/${SOURCE_NAME}.tar.xz
+	wget https://download.gnome.org/sources/libepoxy/1.5/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

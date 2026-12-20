@@ -1,11 +1,11 @@
 #!/bin/bash
 
-export SOURCE_VERSION="6.27"
-export SOURCE_NAME=breeze-icons-${SOURCE_VERSION}.0
+export SOURCE_VERSION="6.33.0"
+export SOURCE_NAME=breeze-icons-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-	wget https://download.kde.org/stable/frameworks/${SOURCE_VERSION}/${SOURCE_NAME}.tar.xz
+	wget https://download.kde.org/stable/frameworks/${SOURCE_VERSION%.*}/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

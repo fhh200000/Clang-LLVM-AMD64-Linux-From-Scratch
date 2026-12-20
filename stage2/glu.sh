@@ -3,7 +3,7 @@ export SOURCE_NAME=glu-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://archive.mesa3d.org/glu/${SOURCE_NAME}.tar.xz
+	wget https://archive.mesa3d.org/glu/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

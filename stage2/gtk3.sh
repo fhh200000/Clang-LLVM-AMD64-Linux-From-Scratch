@@ -1,9 +1,9 @@
-export SOURCE_VERSION=3.24.51
+export SOURCE_VERSION=3.24.52
 export SOURCE_NAME=gtk-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/gtk/3.24/${SOURCE_NAME}.tar.xz
+	wget https://download.gnome.org/sources/gtk/3.24/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

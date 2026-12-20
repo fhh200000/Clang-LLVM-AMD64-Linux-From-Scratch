@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.91.1
-export SOURCE_NAME=upower-v${SOURCE_VERSION}-57f59b584e066dddafaa11cb8137b32e6e3d15c7
+export SOURCE_VERSION=1.91.6
+export SOURCE_NAME=upower-v${SOURCE_VERSION}-d7f77cbaa39e59d474a253bc6de5a15ae0cae519
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.freedesktop.org/upower/upower/-/archive/v${SOURCE_VERSION}/upower-${SOURCE_VERSION}.tar.bz2
+	wget https://gitlab.freedesktop.org/upower/upower/-/archive/v${SOURCE_VERSION}/upower-${SOURCE_VERSION}.tar.bz2
 	tar -xf upower-${SOURCE_VERSION}.tar.bz2
 }
 

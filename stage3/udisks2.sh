@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.11.1"
+export SOURCE_VERSION="2.12.1"
 export SOURCE_NAME=udisks-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,10 +11,10 @@ download() {
 
 prebuild() {	
 	../configure --prefix=/usr        \
-            --sysconfdir=/etc    \
-            --localstatedir=/var \
-            --disable-static     \
-            --enable-available-modules   \
+	--sysconfdir=/etc    \
+	--localstatedir=/var \
+	--disable-static     \
+	--enable-available-modules   \
 	    enable_man=no
 }
 

@@ -3,7 +3,7 @@ export SOURCE_NAME=mtdev-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://bitmath.org/code/mtdev/${SOURCE_NAME}.tar.bz2
+	wget https://bitmath.org/code/mtdev/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

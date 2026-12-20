@@ -3,7 +3,7 @@ export SOURCE_NAME=libproxy-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/libproxy/libproxy/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/libproxy/libproxy/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

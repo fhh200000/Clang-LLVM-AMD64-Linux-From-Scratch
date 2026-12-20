@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.57.0
+export SOURCE_VERSION=1.59.0
 export SOURCE_NAME=pango-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/pango/1.57/${SOURCE_NAME}.tar.xz
+		wget https://download.gnome.org/sources/pango/1.59/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

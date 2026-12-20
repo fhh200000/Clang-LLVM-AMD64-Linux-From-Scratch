@@ -1,9 +1,9 @@
-export SOURCE_VERSION=LMDB_0.9.35
-export SOURCE_NAME=openldap-${SOURCE_VERSION}-69087ced3cb6082f7dcfb4fc2dcaa3b68a7e2e8c
+export SOURCE_VERSION=LMDB_1.0.4
+export SOURCE_NAME=openldap-${SOURCE_VERSION}-a2a8fb6c51ecbabae051ed2bf0c0230cc3bf9e5a
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://git.openldap.org/openldap/openldap/-/archive/${SOURCE_VERSION}/${SOURCE_VERSION}.tar.gz
+	wget https://git.openldap.org/openldap/openldap/-/archive/${SOURCE_VERSION}/${SOURCE_VERSION}.tar.gz
 	tar -xf ${SOURCE_VERSION}.tar.gz
 }
 

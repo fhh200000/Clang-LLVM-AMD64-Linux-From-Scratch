@@ -1,9 +1,9 @@
-export SOURCE_VERSION=2026.1
+export SOURCE_VERSION=2026.5
 export SOURCE_NAME=shaderc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/google/shaderc/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/google/shaderc/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

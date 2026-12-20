@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.13.6
+export SOURCE_VERSION=1.14.0
 export SOURCE_NAME=libevdev-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.freedesktop.org/software/libevdev/${SOURCE_NAME}.tar.xz
+	wget https://www.freedesktop.org/software/libevdev/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

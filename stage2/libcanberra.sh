@@ -3,7 +3,7 @@ export SOURCE_NAME=libcanberra-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://0pointer.de/lennart/projects/libcanberra/${SOURCE_NAME}.tar.xz
+	wget https://0pointer.de/lennart/projects/libcanberra/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

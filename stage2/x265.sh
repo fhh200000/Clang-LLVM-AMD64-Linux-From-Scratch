@@ -1,9 +1,9 @@
-export SOURCE_VERSION=4.1
+export SOURCE_VERSION=4.4
 export SOURCE_NAME=x265_${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://bitbucket.org/multicoreware/x265_git/downloads/${SOURCE_NAME}.tar.gz
+	wget  https://github.com/Multicorewareinc/x265/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

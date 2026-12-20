@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.3.0
+export SOURCE_VERSION=1.4.0
 export SOURCE_NAME=highway-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/google/highway/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/google/highway/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

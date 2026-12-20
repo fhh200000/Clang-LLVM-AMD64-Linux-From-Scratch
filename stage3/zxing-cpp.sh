@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.0.2"
+export SOURCE_VERSION="3.2.2"
 export SOURCE_NAME=zxing-cpp-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

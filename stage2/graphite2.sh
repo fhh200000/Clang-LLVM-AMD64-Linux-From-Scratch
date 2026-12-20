@@ -3,7 +3,7 @@ export SOURCE_NAME=graphite2-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/silnrsi/graphite/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tgz
+	wget https://github.com/silnrsi/graphite/releases/download/${SOURCE_VERSION}/${SOURCE_NAME}.tgz
 	tar -xf ${SOURCE_NAME}.tgz
 }
 

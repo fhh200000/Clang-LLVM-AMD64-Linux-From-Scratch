@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.5.2"
+export SOURCE_VERSION="5.5.3"
 export SOURCE_NAME=tesseract-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -10,18 +10,18 @@ download() {
 }
 
 prebuild() {	
-	cmake -D CMAKE_INSTALL_PREFIX=/usr \
-		-D CMAKE_BUILD_TYPE=Release     \
-		-D BUILD_TESTING=OFF            \
-		-D BUILD_SHARED_LIBS=ON         \
-		-G Ninja .. 
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/tesseract-fix-clang-build.patch
+	./autogen.sh
+	popd
+	../configure --prefix=/usr --disable-static
 }
 
 build() {
-	ninja
+	make -j$(nproc)
 }
 
 install() {
-	ninja install
+	make install
 }
 

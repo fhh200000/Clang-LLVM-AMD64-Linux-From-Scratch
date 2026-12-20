@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="3.0.23"
+export SOURCE_VERSION="3.0.24"
 export SOURCE_NAME=vlc-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,6 +11,10 @@ download() {
 
 prebuild() {	
 	sed -i 's/gstvideopool.h/video.h/' ../modules/codec/gstreamer/gstvlcvideopool.h
+	pushd ..
+	patch -Np1 -i ${SCRIPT_DIR}/vlc-disable-desktop-gl.patch
+	autoreconf -fi
+	popd
 	BUILDCC=cc ../configure --prefix=/usr --disable-xcb  --enable-wayland  --enable-gles2 have_gl=no 
 }
 

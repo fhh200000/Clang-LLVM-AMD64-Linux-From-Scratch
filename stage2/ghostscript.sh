@@ -1,9 +1,9 @@
-export SOURCE_VERSION=10.06.0
+export SOURCE_VERSION=10.08.1
 export SOURCE_NAME=ghostscript-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10060/${SOURCE_NAME}.tar.xz
+	wget https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 	wget https://downloads.sourceforge.net/gs-fonts/ghostscript-fonts-std-8.11.tar.gz
 	wget https://downloads.sourceforge.net/gs-fonts/gnu-gs-fonts-other-6.0.tar.gz
@@ -12,11 +12,11 @@ download() {
 prebuild() {
 	pushd ..
 	rm -rf freetype lcms2mt jpeg libpng openjpeg zlib
-	sed -i "s/-lstdc++/-lc++ -lc++abi/g" configure
+	patch -Np1 -i ${SCRIPT_DIR}/ghostscript-clang-build-fix.patch
 	./configure --prefix=/usr           \
-            --disable-compile-inits \
-            --with-system-libtiff   \
-            CFLAGS="${CFLAGS:--g -O3} -fPIC"
+	--disable-compile-inits \
+	--with-system-libtiff   \
+	CFLAGS="${CFLAGS:--g -O3} -fPIC"
 	ret=$?
 	popd
 	return $ret

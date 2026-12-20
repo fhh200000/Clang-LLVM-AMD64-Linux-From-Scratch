@@ -1,9 +1,9 @@
-export SOURCE_VERSION=0.5.3
+export SOURCE_VERSION=0.6.0
 export SOURCE_NAME=doxyqml-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://files.pythonhosted.org/packages/source/d/doxyqml/${SOURCE_NAME}.tar.gz
+	wget https://files.pythonhosted.org/packages/source/d/doxyqml/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

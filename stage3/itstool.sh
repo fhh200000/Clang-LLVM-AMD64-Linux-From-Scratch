@@ -3,7 +3,7 @@ export SOURCE_NAME=itstool-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/itstool/itstool/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/itstool/itstool/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 	wget https://www.linuxfromscratch.org/patches/blfs/13.0/itstool-2.0.7-lxml-1.patch
 }

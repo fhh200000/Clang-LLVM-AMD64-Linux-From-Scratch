@@ -1,9 +1,9 @@
-export SOURCE_VERSION=14.1.2
+export SOURCE_VERSION=16.1.2
 export SOURCE_NAME=graphviz-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.com/graphviz/graphviz/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
+	wget https://gitlab.com/graphviz/graphviz/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 

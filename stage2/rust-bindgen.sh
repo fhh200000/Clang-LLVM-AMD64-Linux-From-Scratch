@@ -1,12 +1,12 @@
 #!/bin/bash
 
-export SOURCE_VERSION=0.72.1
+export SOURCE_VERSION=0.73.2
 export SOURCE_NAME=rust-bindgen-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
 	wget https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
-        tar -xf ${SOURCE_NAME}.tar.gz
+	tar -xf ${SOURCE_NAME}.tar.gz
 	return 0
 }
 

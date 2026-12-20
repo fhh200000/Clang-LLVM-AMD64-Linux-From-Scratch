@@ -10,17 +10,21 @@ download() {
 }
 
 prebuild() {
-	../configure --prefix=/usr
+	meson setup ..          \
+		--prefix=/usr       \
+		--buildtype=release \
+		-D history=enabled  \
+		-D icu=enabled 
 	return $?
 }
 
 build() {
-	make -j$(nproc)
+	ninja
 	return $?
 }
 
 install() {
-	make install
+	ninja install
 	ret=$?
 	sed "s/--static/--shared/" -i /usr/bin/xml2-config
 	return $ret

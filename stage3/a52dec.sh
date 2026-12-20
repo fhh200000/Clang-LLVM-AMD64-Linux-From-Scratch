@@ -11,10 +11,10 @@ download() {
 
 prebuild() {	
 	../configure --prefix=/usr           \
-            --mandir=/usr/share/man \
-            --enable-shared         \
-            --disable-static        \
-            CFLAGS="${CFLAGS:--g -O3} -fPIC"
+	--mandir=/usr/share/man \
+	--enable-shared         \
+	--disable-static        \
+	CFLAGS="${CFLAGS:--g -O3} -fPIC"
 }
 
 build() {

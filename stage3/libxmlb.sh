@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="0.3.25"
+export SOURCE_VERSION="0.3.30"
 export SOURCE_NAME=libxmlb-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -18,6 +18,6 @@ build() {
 }
 
 install() {
-        ninja install
+	ninja install
 }
 

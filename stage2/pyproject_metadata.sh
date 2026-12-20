@@ -3,7 +3,7 @@ export SOURCE_NAME=pyproject_metadata-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://files.pythonhosted.org/packages/source/p/pyproject-metadata/${SOURCE_NAME}.tar.gz
+	wget https://files.pythonhosted.org/packages/source/p/pyproject-metadata/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

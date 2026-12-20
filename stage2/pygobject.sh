@@ -3,7 +3,7 @@ export SOURCE_NAME=pygobject-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://download.gnome.org/sources/pygobject/3.54/${SOURCE_NAME}.tar.gz
+	wget https://download.gnome.org/sources/pygobject/3.54/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

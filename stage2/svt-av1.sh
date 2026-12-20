@@ -1,9 +1,9 @@
-export SOURCE_VERSION=v4.0.1
+export SOURCE_VERSION=v4.3.0
 export SOURCE_NAME=SVT-AV1-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

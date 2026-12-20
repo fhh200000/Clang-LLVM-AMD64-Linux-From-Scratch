@@ -1,9 +1,9 @@
-export SOURCE_VERSION=0.11.2
+export SOURCE_VERSION=0.13.0
 export SOURCE_NAME=libjxl-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget  https://github.com/libjxl/libjxl/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget  https://github.com/libjxl/libjxl/archive/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

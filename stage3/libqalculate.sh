@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="5.9.0"
+export SOURCE_VERSION="5.13.1"
 export SOURCE_NAME=libqalculate-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -20,6 +20,6 @@ build() {
 }
 
 install() {
-        make install && rm -v /usr/lib/libqalculate.la
+	make install && rm -v /usr/lib/libqalculate.la
 }
 

@@ -3,7 +3,7 @@ export SOURCE_NAME=meson_python-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://files.pythonhosted.org/packages/source/m/meson_python/${SOURCE_NAME}.tar.gz
+	wget https://files.pythonhosted.org/packages/source/m/meson_python/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

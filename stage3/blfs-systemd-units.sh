@@ -1,11 +1,11 @@
 #!/bin/bash
 
-export SOURCE_VERSION="20251204"
+export SOURCE_VERSION="20261022"
 export SOURCE_NAME=blfs-systemd-units-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-	wget https://www.linuxfromscratch.org/blfs/downloads/13.0-systemd/${SOURCE_NAME}.tar.xz
+	wget https://www.linuxfromscratch.org/blfs/downloads/systemd/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 

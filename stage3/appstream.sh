@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.1.2"
+export SOURCE_VERSION="1.2.3"
 export SOURCE_NAME=AppStream-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -11,10 +11,10 @@ download() {
 
 prebuild() {	
 	meson setup --prefix=/usr            \
-            --buildtype=release      \
-            -D apidocs=false         \
-            -D bash-completion=false \
-            -D stemming=false        \
+	--buildtype=release      \
+	-D apidocs=false         \
+	-D bash-completion=false \
+	-D stemming=false        \
 	    -D man=false ..
 }
 
@@ -23,6 +23,6 @@ build() {
 }
 
 install() {
-	ninja install
+	ninja install && mv -v /usr/share/doc/appstream{,-${SOURCE_VERSION}}
 }
 

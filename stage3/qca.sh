@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="2.3.10"
+export SOURCE_VERSION="2.3.12"
 export SOURCE_NAME=qca-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -12,11 +12,11 @@ download() {
 prebuild() {	
 	sed -i 's@cert.pem@certs/ca-bundle.crt@' ../CMakeLists.txt
 	cmake -D CMAKE_INSTALL_PREFIX=/usr            \
-      -D CMAKE_BUILD_TYPE=Release                \
-      -D QT6=ON                                  \
-      -D QCA_INSTALL_IN_QT_PREFIX=ON             \
-      -D QCA_MAN_INSTALL_DIR:PATH=/usr/share/man \
-      ..
+	-D CMAKE_BUILD_TYPE=Release                \
+	-D QT6=ON                                  \
+	-D QCA_INSTALL_IN_QT_PREFIX=ON             \
+	-D QCA_MAN_INSTALL_DIR:PATH=/usr/share/man \
+	..
 }
 
 build() {

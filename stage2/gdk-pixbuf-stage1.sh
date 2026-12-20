@@ -1,4 +1,4 @@
-export SOURCE_VERSION=2.44.5
+export SOURCE_VERSION=2.44.8
 export SOURCE_NAME=gdk-pixbuf-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

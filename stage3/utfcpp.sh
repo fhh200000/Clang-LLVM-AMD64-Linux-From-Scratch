@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="4.0.9"
+export SOURCE_VERSION="5.0.1"
 export SOURCE_NAME=utfcpp-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 

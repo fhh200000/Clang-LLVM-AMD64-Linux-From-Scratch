@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export SOURCE_VERSION="1.20.3"
+export SOURCE_VERSION="1.22.2"
 export SOURCE_NAME=xdg-desktop-portal-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
@@ -18,6 +18,6 @@ build() {
 }
 
 install() {
-        ninja install
+	ninja install
 }
 

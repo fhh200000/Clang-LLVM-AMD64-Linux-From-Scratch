@@ -1,9 +1,9 @@
-export SOURCE_VERSION=12.3.2
+export SOURCE_VERSION=12.4.3
 export SOURCE_NAME=qpdf-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://github.com/qpdf/qpdf/releases/download/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
+	wget https://github.com/qpdf/qpdf/releases/download/v${SOURCE_VERSION}/${SOURCE_NAME}.tar.gz
 	tar -xf ${SOURCE_NAME}.tar.gz
 }
 

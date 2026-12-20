@@ -7,8 +7,17 @@ function prebuild_common {
 	if [ ! -d "${SOURCE_DIR}/${SOURCE_NAME}" ]; then
 		echo "=== Stage$1 $2 ${SOURCE_VERSION} DOWNLOAD ==="
 		pushd ${SOURCE_DIR}
-		download
-		ret=$?
+		retries=0
+		max_retries=3
+		while true; do
+			download
+			ret=$?
+			if [ $ret -eq 0 ] || [ $retries -ge $max_retries ]; then
+				break
+			fi
+			retries=$((retries + 1))
+			echo "=== Stage$1 $2 ${SOURCE_VERSION} DOWNLOAD RETRY ${retries}/${max_retries} ==="
+		done
 		popd
 		if [ ! $ret -eq 0 ]; then
 			echo "=== Stage$1 $2 ${SOURCE_VESION} DOWNLOAD FAIL ==="

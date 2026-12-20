@@ -1,9 +1,9 @@
-export SOURCE_VERSION=1.96.0
+export SOURCE_VERSION=1.100.0
 export SOURCE_NAME=rustc-${SOURCE_VERSION}-src
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://static.rust-lang.org/dist/${SOURCE_NAME}.tar.xz
+	wget https://static.rust-lang.org/dist/${SOURCE_NAME}.tar.xz
 	tar -xf ${SOURCE_NAME}.tar.xz
 }
 
@@ -28,7 +28,7 @@ link-shared = true
 targets = "X86"
 
 [build]
-description = "for BLFS 13.0"
+description = "for BLFS 13.1"
 
 # Omit the documentation to save time and space (the default is to build them).
 docs = false
@@ -44,10 +44,11 @@ tools = ["cargo", "clippy", "rustdoc", "rustfmt", "src"]
 
 [install]
 prefix = "/usr"
-docdir = "share/doc/rustc-1.96.0"
+docdir = "share/doc/rustc-1.100.0"
 
 [rust]
 channel = "nightly"
+deny-warnings = false
 
 # Enable the same optimizations as the official upstream build.
 lto = "fat"

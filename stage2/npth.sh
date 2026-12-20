@@ -3,7 +3,7 @@ export SOURCE_NAME=npth-${SOURCE_VERSION}
 export SCRIPT_DIR=$(pwd)
 
 download() {
-        wget https://www.gnupg.org/ftp/gcrypt/npth/${SOURCE_NAME}.tar.bz2
+	wget https://www.gnupg.org/ftp/gcrypt/npth/${SOURCE_NAME}.tar.bz2
 	tar -xf ${SOURCE_NAME}.tar.bz2
 }
 
