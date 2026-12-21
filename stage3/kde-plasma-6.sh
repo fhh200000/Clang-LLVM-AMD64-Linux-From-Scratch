@@ -276,6 +276,14 @@ session    optional   pam_umask.so
 session    required   pam_env.so
 
 EOF
+cat > /etc/pam.d/kde << EOF
+#%PAM-1.0
+
+auth       include   system-login
+account    include   system-login
+password   include   system-login
+session    include   system-login
+EOF
 	systemctl enable plasmalogin
 	sed -i 's/--xwayland//g' /usr/lib/systemd/user/plasma-kwin_wayland.service
 	return 0

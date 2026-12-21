@@ -96,7 +96,7 @@ import os
 for var in os.environ:
 	# Simply unsetting them in shell does not work.
 	if var in ['LC_CTYPE', '_']:
-	continue
+		continue
 
 	print(var + '=' + os.environ[var])
 _EOF
