@@ -127,6 +127,7 @@ build() {
 				sed -i 's/#include "syncalarmx11filter.h"//g' src/workspace.cpp
 			;;
 			plasma-workspace)
+				patch -Np1 -i "${SCRIPT_DIR}/plasma-workspace-fonts-wayland.patch" || return 1
 				sed -i 's/ecm_optional_add_subdirectory(xembed-sni-proxy)//g' CMakeLists.txt
 				sed -i 's/X11::X11//g' logout-greeter/CMakeLists.txt
 				sed -i 's/X11::X11//g' kcms/colors/CMakeLists.txt
@@ -162,6 +163,11 @@ build() {
 				sed -i 's@KX11Extras::@//KX11Extra::@g' applets/notifications/notificationwindow.cpp
 				sed -i 's/#include <KX11Extras>//g' applets/notifications/notificationapplet.cpp
 				sed -i 's@KX11Extras::@//KX11Extra::@g' applets/notifications/notificationapplet.cpp
+			;;
+			kinfocenter)
+				# These information modules require the X11 tools xdpyinfo/glxinfo,
+				# which are never built on this X11-free system.
+				sed -i '/add_subdirectory(xserver)/d; /add_subdirectory(glx)/d' kcms/CMakeLists.txt
 			;;
 			plasma-nm)
 				sed -i 's/#include <KX11Extras>//g' libs/handler.cpp

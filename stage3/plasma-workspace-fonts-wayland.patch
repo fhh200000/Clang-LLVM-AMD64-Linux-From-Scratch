@@ -1,0 +1,2354 @@
+diff --git a/kcms/CMakeLists.txt b/kcms/CMakeLists.txt
+index b5728c4..775bffa 100644
+--- a/kcms/CMakeLists.txt
++++ b/kcms/CMakeLists.txt
+@@ -13,10 +13,7 @@ add_subdirectory(cursortheme)
+ 
+ if(FONTCONFIG_FOUND)
+     add_subdirectory( kfontinst )
+-    if (WITH_X11)
+-        # TODO should port away from Xcursor, maybe fork it like kwin did
+-        add_subdirectory( fonts )
+-    endif()
++    add_subdirectory( fonts )
+ endif()
+ 
+ add_subdirectory(autostart)
+diff --git a/kcms/fonts/CMakeLists.txt b/kcms/fonts/CMakeLists.txt
+index c963571..7e07ac3 100644
+--- a/kcms/fonts/CMakeLists.txt
++++ b/kcms/fonts/CMakeLists.txt
+@@ -3,14 +3,10 @@ add_definitions(-DTRANSLATION_DOMAIN=\"kcm_fonts\")
+ ########### next target ###############
+ 
+ add_library(kcm_fonts_static STATIC kxftconfig.cpp)
+-target_link_libraries(kcm_fonts_static Qt::Core Qt::Xml KF6::I18n KF6::WindowSystem KF6::KCMUtils KF6::KCMUtilsQuick kfontinst)
++target_link_libraries(kcm_fonts_static Qt::Core Qt::Gui Qt::Xml KF6::I18n KF6::WindowSystem KF6::KCMUtils KF6::KCMUtilsQuick kfontinst Freetype::Freetype Fontconfig::Fontconfig)
+ 
+ set_property(TARGET kcm_fonts_static PROPERTY POSITION_INDEPENDENT_CODE ON)
+ 
+-if(HAVE_X11)
+-    target_link_libraries(kcm_fonts_static X11::X11 X11::Xft XCB::IMAGE Qt::GuiPrivate)
+-endif()
+-
+ kcmutils_add_qml_kcm(kcm_fonts)
+ target_sources(kcm_fonts PRIVATE
+     previewrenderengine.cpp
+diff --git a/kcms/fonts/kxftconfig.cpp b/kcms/fonts/kxftconfig.cpp
+index 1462c44..c53c2a6 100644
+--- a/kcms/fonts/kxftconfig.cpp
++++ b/kcms/fonts/kxftconfig.cpp
+@@ -21,7 +21,6 @@
+ #include <QFile>
+ #include <QFileInfo>
+ #include <QStandardPaths>
+-#include <private/qtx11extras_p.h>
+ 
+ #include <KLocalizedString>
+ #include <algorithm>
+@@ -33,12 +32,12 @@ using namespace Qt::StringLiterals;
+ 
+ static int point2Pixel(double point)
+ {
+-    return (int)(((point * QX11Info::appDpiY()) / 72.0) + 0.5);
++    return (int)(((point * 96.0) / 72.0) + 0.5);
+ }
+ 
+ static int pixel2Point(double pixel)
+ {
+-    return (int)(((pixel * 72.0) / (double)QX11Info::appDpiY()) + 0.5);
++    return (int)(((pixel * 72.0) / (double)96.0) + 0.5);
+ }
+ 
+ static bool equal(double d1, double d2)
+diff --git a/kcms/kfontinst/CMakeLists.txt b/kcms/kfontinst/CMakeLists.txt
+index 4be161b..f3eab94 100644
+--- a/kcms/kfontinst/CMakeLists.txt
++++ b/kcms/kfontinst/CMakeLists.txt
+@@ -1,6 +1,5 @@
+ add_definitions(-DTRANSLATION_DOMAIN=\"kfontinst\")
+ 
+-if (HAVE_X11)
+     check_include_files(locale.h HAVE_LOCALE_H)
+     configure_file(config-fontinst.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-fontinst.h)
+     include_directories(
+@@ -33,4 +32,3 @@ if (HAVE_X11)
+ 
+     ecm_install_icons(ICONS sc-apps-preferences-desktop-font-installer.svgz DESTINATION ${KDE_INSTALL_ICONDIR})
+ 
+-endif ()
+diff --git a/kcms/kfontinst/apps/CMakeLists.txt b/kcms/kfontinst/apps/CMakeLists.txt
+index f5e341a..55dec3e 100644
+--- a/kcms/kfontinst/apps/CMakeLists.txt
++++ b/kcms/kfontinst/apps/CMakeLists.txt
+@@ -19,9 +19,7 @@ target_link_libraries(kfontinst_bin
+     KF6::KIOWidgets
+     KF6::XmlGui
+     KF6::WindowSystem
+-    X11::X11
+     kfontinst
+-    Qt::GuiPrivate
+ )
+ target_link_libraries(kfontprint_bin
+     Qt::PrintSupport
+diff --git a/kcms/kfontinst/apps/CreateParent.h b/kcms/kfontinst/apps/CreateParent.h
+index 5df15b2..7f5ba25 100644
+--- a/kcms/kfontinst/apps/CreateParent.h
++++ b/kcms/kfontinst/apps/CreateParent.h
+@@ -5,48 +5,15 @@
+  * SPDX-License-Identifier: GPL-2.0-or-later
+  */
+ 
+-#include <QLatin1String>
+-#include <X11/Xlib.h>
+-#include <private/qtx11extras_p.h>
++#include <QWidget>
++#include <QtGlobal>
+ 
+ //
+-// *Very* hacky way to get some KDE dialogs to appear to be transient
+-// for 'xid'
++// X11 transient-parent hack. This is only useful for dialogs hosted on an
++// X11 compositor, so there is nothing to do on a Wayland-only build.
+ //
+-// Create's a QWidget with size 0/0 and no border, makes this transient
+-// for xid, and all other widgets can use this as their parent...
+ static QWidget *createParent(int xid)
+ {
+-    if (!QX11Info::isPlatformX11()) {
+-        return nullptr;
+-    }
+-
+-    if (!xid)
+-        return nullptr;
+-
+-    auto *parent = new QWidget(nullptr, Qt::FramelessWindowHint);
+-
+-    parent->resize(1, 1);
+-    parent->show();
+-
+-    XWindowAttributes attr;
+-    int rx, ry;
+-    Window junkwin;
+-
+-    XSetTransientForHint(QX11Info::display(), parent->winId(), xid);
+-    if (XGetWindowAttributes(QX11Info::display(), xid, &attr)) {
+-        XTranslateCoordinates(QX11Info::display(), xid, attr.root, -attr.border_width, -16, &rx, &ry, &junkwin);
+-
+-        rx = (rx + (attr.width / 2));
+-        if (rx < 0)
+-            rx = 0;
+-        ry = (ry + (attr.height / 2));
+-        if (ry < 0)
+-            ry = 0;
+-        parent->move(rx, ry);
+-    }
+-    parent->setWindowOpacity(0);
+-    parent->setWindowTitle(QLatin1String("KFI"));
+-
+-    return parent;
++    Q_UNUSED(xid)
++    return nullptr;
+ }
+diff --git a/kcms/kfontinst/kcmfontinst/CMakeLists.txt b/kcms/kfontinst/kcmfontinst/CMakeLists.txt
+index 501acd7..2aee34f 100644
+--- a/kcms/kfontinst/kcmfontinst/CMakeLists.txt
++++ b/kcms/kfontinst/kcmfontinst/CMakeLists.txt
+@@ -17,7 +17,6 @@ target_link_libraries(kcm_fontinst
+     KF6::ColorScheme
+     kfontinstui
+     kfontinst
+-    X11::X11
+ )
+ 
+ install( FILES kfontinst.knsrc DESTINATION  ${KDE_INSTALL_KNSRCDIR} )
+diff --git a/kcms/kfontinst/kcmfontinst/JobRunner.cpp b/kcms/kfontinst/kcmfontinst/JobRunner.cpp
+index f979b00..cf70711 100644
+--- a/kcms/kfontinst/kcmfontinst/JobRunner.cpp
++++ b/kcms/kfontinst/kcmfontinst/JobRunner.cpp
+@@ -35,10 +35,6 @@
+ #include <QVBoxLayout>
+ #include <algorithm>
+ 
+-#include <private/qtx11extras_p.h>
+-
+-#include <X11/Xlib.h>
+-
+ #include <fontconfig/fontconfig.h>
+ #include <kio/global.h>
+ #include <sys/resource.h>
+diff --git a/kcms/kfontinst/kcmfontinst/PreviewList.cpp b/kcms/kfontinst/kcmfontinst/PreviewList.cpp
+index d29e0cf..676d650 100644
+--- a/kcms/kfontinst/kcmfontinst/PreviewList.cpp
++++ b/kcms/kfontinst/kcmfontinst/PreviewList.cpp
+@@ -14,7 +14,6 @@
+ #include <QPixmapCache>
+ #include <QStyledItemDelegate>
+ #include <QTextStream>
+-#include <private/qtx11extras_p.h>
+ 
+ namespace KFI
+ {
+@@ -160,7 +159,7 @@ CPreviewListView::CPreviewListView(CFcEngine *eng, QWidget *parent)
+     theFcEngine = eng;
+ 
+     QFont font;
+-    int pixelSize((int)(((font.pointSizeF() * QX11Info::appDpiY()) / 72.0) + 0.5));
++    int pixelSize((int)(((font.pointSizeF() * 96.0) / 72.0) + 0.5));
+ 
+     m_model = new CPreviewList(this);
+     setModel(m_model);
+diff --git a/kcms/kfontinst/kio/CMakeLists.txt b/kcms/kfontinst/kio/CMakeLists.txt
+index 398cfb9..a575ec3 100644
+--- a/kcms/kfontinst/kio/CMakeLists.txt
++++ b/kcms/kfontinst/kio/CMakeLists.txt
+@@ -8,7 +8,7 @@ ecm_qt_declare_logging_category(kio_fonts_PART_SRCS
+ )
+ # qt_add_dbus_interface(kio_fonts_PART_SRCS ../dbus/org.kde.fontinst.xml FontinstIface)
+ kcoreaddons_add_plugin(kio_fonts SOURCES ${kio_fonts_PART_SRCS} ${KFI_FONTINST_AUTH_SRC} INSTALL_NAMESPACE "kf6/kio")
+-target_link_libraries(kio_fonts Qt::DBus Qt::Xml KF6::Archive KF6::KIOCore KF6::KIOWidgets kfontinst Qt::GuiPrivate)
++target_link_libraries(kio_fonts Qt::DBus Qt::Xml KF6::Archive KF6::KIOCore KF6::KIOWidgets kfontinst)
+ 
+ install( FILES fonts.desktop  DESTINATION  ${KDE_INSTALL_DATADIR}/konqsidebartng/virtual_folders/services )
+ ecm_install_icons( ICONS
+diff --git a/kcms/kfontinst/lib/CMakeLists.txt b/kcms/kfontinst/lib/CMakeLists.txt
+index 1f5cf13..5144a42 100644
+--- a/kcms/kfontinst/lib/CMakeLists.txt
++++ b/kcms/kfontinst/lib/CMakeLists.txt
+@@ -20,6 +20,6 @@ set_target_properties(kfontinst PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION
+ generate_export_header(kfontinst)
+ 
+ add_library(kfontinstui SHARED ${kfontinstui_LIB_SRCS})
+-target_link_libraries(kfontinstui KF6::KIOCore KF6::KIOWidgets X11::X11 X11::Xft kfontinst Qt::GuiPrivate)
++target_link_libraries(kfontinstui KF6::KIOCore KF6::KIOWidgets kfontinst Qt::Gui Freetype::Freetype Fontconfig::Fontconfig)
+ set_target_properties(kfontinstui PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR} )
+ install(TARGETS kfontinst kfontinstui ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} )
+diff --git a/kcms/kfontinst/lib/FcEngine.cpp b/kcms/kfontinst/lib/FcEngine.cpp
+index b157e86..e663eef 100644
+--- a/kcms/kfontinst/lib/FcEngine.cpp
++++ b/kcms/kfontinst/lib/FcEngine.cpp
+@@ -1,51 +1,153 @@
+ /*
+     SPDX-FileCopyrightText: 2003-2007 Craig Drummond <craig@kde.org>
+     SPDX-License-Identifier: GPL-2.0-or-later
++
++    This is a Wayland-friendly port of the preview engine. It keeps the
++    Fontconfig/FreeType font resolution and renders through QPainter instead
++    of Xft, so kfontinst and the Fonts KCM can be built without X11.
+ */
+ 
+ #include "FcEngine.h"
+-
+ #include "Fc.h"
+ #include "File.h"
++#include "KfiConstants.h"
++
+ #include <KConfig>
+ #include <KConfigGroup>
+ #include <KLocalizedString>
+ 
+ #include <QApplication>
++#include <QDebug>
+ #include <QFile>
+ #include <QFontDatabase>
++#include <QFontMetrics>
++#include <QFontMetricsF>
++#include <QImage>
+ #include <QPainter>
+-#include <QTextStream>
+-#include <X11/Xft/Xft.h>
+-#include <X11/Xlib.h>
+-#include <X11/extensions/Xrender.h>
+-#include <math.h>
+-#include <private/qtx11extras_p.h>
+-// #define KFI_FC_DEBUG
++#include <QString>
++
++#include <fontconfig/fontconfig.h>
++#include <ft2build.h>
++#include FT_FREETYPE_H
++
++#include <algorithm>
++#include <cmath>
+ 
+ #define KFI_PREVIEW_GROUP "KFontInst Preview Settings"
+ #define KFI_PREVIEW_STRING_KEY "String"
+ 
++using namespace std;
++
+ namespace KFI
+ {
+-bool CFcEngine::theirFcDirty(true);
+-const int CFcEngine::constScalableSizes[] = {8, 10, 12, 24, 36, 48, 64, 72, 96, 0};
+-const int CFcEngine::constDefaultAlphaSize = 24;
++namespace
++{
++constexpr int constBorder = 2;
++constexpr int constPreviewPadding = 2;
++constexpr int constMaxPreviewWidth = 4096;
+ 
+-static Display *xDisplay()
++int point2Pixel(double point)
+ {
+-    static Display *s_display = nullptr;
+-    if (!s_display) {
+-        if (QX11Info::isPlatformX11()) {
+-            s_display = QX11Info::display();
+-        } else {
+-            s_display = XOpenDisplay(NULL); // TODO close it again
++    return int((point * 96.0) / 72.0 + 0.5);
++}
++
++bool isFileName(const QString &name, quint32 style)
++{
++    return !name.isEmpty() && (name.at(0) == QLatin1Char('/') || KFI_NO_STYLE_INFO == style);
++}
++
++FcPattern *matchFontPattern(const QString &family, quint32 styleInfo)
++{
++    int weight = 0;
++    int width = 0;
++    int slant = 0;
++    FC::decomposeStyleVal(styleInfo, weight, width, slant);
++
++    FcPattern *pattern = FcPatternCreate();
++    if (!pattern) {
++        return nullptr;
++    }
++
++    const QByteArray familyName = family.toUtf8();
++    FcPatternAddString(pattern, FC_FAMILY, reinterpret_cast<const FcChar8 *>(familyName.constData()));
++    FcPatternAddInteger(pattern, FC_WEIGHT, weight);
++    FcPatternAddInteger(pattern, FC_WIDTH, width);
++    FcPatternAddInteger(pattern, FC_SLANT, slant);
++    FcConfigSubstitute(nullptr, pattern, FcMatchPattern);
++    FcDefaultSubstitute(pattern);
++
++    FcResult result = FcResultNoMatch;
++    FcPattern *matched = FcFontMatch(nullptr, pattern, &result);
++    FcPatternDestroy(pattern);
++    return matched;
++}
++
++FcCharSet *charsetFromPattern(FcPattern *pattern)
++{
++    FcCharSet *charset = nullptr;
++    if (pattern && FcPatternGetCharSet(pattern, FC_CHARSET, 0, &charset) == FcResultMatch && charset) {
++        return FcCharSetCopy(charset);
++    }
++    return nullptr;
++}
++
++int faceCountForFile(const QString &file)
++{
++    static FT_Library ftLibrary = nullptr;
++    if (!ftLibrary && FT_Init_FreeType(&ftLibrary) != 0) {
++        return 1;
++    }
++
++    const QByteArray encodedName = QFile::encodeName(file);
++    FT_Face face = nullptr;
++    if (FT_New_Face(ftLibrary, encodedName.constData(), 0, &face) != 0 || !face) {
++        return 1;
++    }
++
++    const int count = qMax(1, int(face->num_faces));
++    FT_Done_Face(face);
++    return count;
++}
++
++QString firstSupportedText(const FcCharSet *charset, int maxCharacters)
++{
++    if (!charset) {
++        return {};
++    }
++
++    QString result;
++    for (uint cp = 0x20; cp <= 0x10FFFF && result.size() < maxCharacters; ++cp) {
++        if (!FcCharSetHasChar(charset, cp)) {
++            continue;
++        }
++        if (QChar::isSpace(static_cast<char32_t>(cp))) {
++            continue;
++        }
++        const char32_t ucs4 = static_cast<char32_t>(cp);
++        result += QString::fromUcs4(&ucs4, 1);
++    }
++    return result;
++}
++
++QString usableText(const QString &text, const FcCharSet *charset, const QFontMetricsF &metrics)
++{
++    QString result;
++    const QList<uint> codepoints = text.toUcs4();
++    for (uint cp : codepoints) {
++        if (QChar::isSpace(static_cast<char32_t>(cp))) {
++            result += QLatin1Char(' ');
++            continue;
++        }
++        const bool supported = charset ? FcCharSetHasChar(charset, cp) : metrics.inFontUcs4(cp);
++        if (supported) {
++            const char32_t ucs4 = static_cast<char32_t>(cp);
++            result += QString::fromUcs4(&ucs4, 1);
+         }
+     }
+-    return s_display;
++    return result;
+ }
+ 
+-static int fcToQtWeight(int weight)
++int fcToQtWeight(int weight)
+ {
+     switch (weight) {
+     case FC_WEIGHT_THIN:
+@@ -74,9 +176,9 @@ static int fcToQtWeight(int weight)
+ }
+ 
+ #ifndef KFI_FC_NO_WIDTHS
+-static int fcToQtWidth(int weight)
++int fcToQtWidth(int width)
+ {
+-    switch (weight) {
++    switch (width) {
+     case KFI_FC_WIDTH_ULTRACONDENSED:
+         return QFont::UltraCondensed;
+     case KFI_FC_WIDTH_EXTRACONDENSED:
+@@ -100,1445 +202,543 @@ static int fcToQtWidth(int weight)
+ }
+ #endif
+ 
+-static bool fcToQtSlant(int slant)
++bool fcToQtSlant(int slant)
+ {
+-    return FC_SLANT_ROMAN == slant ? false : true;
++    return FC_SLANT_ROMAN != slant;
++}
+ }
+ 
+-inline bool equal(double d1, double d2)
++bool CFcEngine::theirFcDirty = true;
++const int CFcEngine::constScalableSizes[] = {8, 10, 12, 24, 36, 48, 64, 72, 96, 0};
++const int CFcEngine::constDefaultAlphaSize = 24;
++
++CFcEngine::CFcEngine(bool init)
++    : m_previewString(getDefaultPreviewString())
+ {
+-    return (fabs(d1 - d2) < 0.0001);
++    if (init) {
++        reinit();
++    }
++    getSizes();
+ }
+ 
+-inline bool equalWeight(int a, int b)
++CFcEngine::~CFcEngine()
+ {
+-    return a == b || FC::weight(a) == FC::weight(b);
++    if (m_charset) {
++        FcCharSetDestroy(m_charset);
++        m_charset = nullptr;
++    }
+ }
+ 
+-#ifndef KFI_FC_NO_WIDTHS
+-inline bool equalWidth(int a, int b)
++void CFcEngine::readConfig(KConfig &cfg)
+ {
+-    return a == b || FC::width(a) == FC::width(b);
++    m_previewString = cfg.group(QStringLiteral(KFI_PREVIEW_GROUP)).readEntry(QStringLiteral(KFI_PREVIEW_STRING_KEY), getDefaultPreviewString());
+ }
+-#endif
+ 
+-inline bool equalSlant(int a, int b)
++void CFcEngine::writeConfig(KConfig &cfg)
+ {
+-    return a == b || FC::slant(a) == FC::slant(b);
++    cfg.group(QStringLiteral(KFI_PREVIEW_GROUP)).writeEntry(QStringLiteral(KFI_PREVIEW_STRING_KEY), m_previewString);
+ }
+ 
+-static void closeFont(XftFont *&font)
++void CFcEngine::reinit()
+ {
+-    if (font) {
+-        XftFontClose(xDisplay(), font);
++    if (theirFcDirty) {
++        FcInitReinitialize();
++        theirFcDirty = false;
+     }
+-    font = nullptr;
+ }
+ 
+-class CFcEngine::Xft
++void CFcEngine::getSizes()
+ {
+-public:
+-    struct Pix {
+-        Pix()
+-            : currentW(0)
+-            , currentH(0)
+-            , allocatedW(0)
+-            , allocatedH(0)
+-        {
++    if (!m_sizes.isEmpty()) {
++        return;
++    }
++
++    m_scalable = FcTrue;
++    for (int i = 0; constScalableSizes[i]; ++i) {
++        const int pixelSize = point2Pixel(constScalableSizes[i]);
++        m_sizes.append(pixelSize);
++        if (pixelSize <= constDefaultAlphaSize) {
++            m_alphaSizeIndex = i;
+         }
++    }
++    if (m_sizes.isEmpty()) {
++        m_sizes.append(constDefaultAlphaSize);
++        m_alphaSizeIndex = 0;
++    }
++}
+ 
+-        static int getSize(int s)
+-        {
+-            static const int constBlockSize = 64;
++bool CFcEngine::parse(const QString &name, quint32 style, int faceNo)
++{
++    if (name.isEmpty()) {
++        return false;
++    }
+ 
+-            return ((s / constBlockSize) + (s % constBlockSize ? 1 : 0)) * constBlockSize;
+-        }
++    reinit();
+ 
+-        bool allocate(int w, int h)
+-        {
+-            int requiredW = getSize(w), requiredH = getSize(h);
++    if (m_charset) {
++        FcCharSetDestroy(m_charset);
++        m_charset = nullptr;
++    }
++    m_name.clear();
+ 
+-            currentW = w;
+-            currentH = h;
+-            if (requiredW != allocatedW || requiredH != allocatedH) {
+-                free();
++    const bool installed = !isFileName(name, style);
++    const int face = faceNo < 1 ? 0 : faceNo;
+ 
+-                if (w && h) {
+-                    allocatedW = requiredW;
+-                    allocatedH = requiredH;
+-                    x11 = XCreatePixmap(xDisplay(), RootWindow(xDisplay(), 0), allocatedW, allocatedH, DefaultDepth(xDisplay(), 0));
+-                    return true;
+-                }
+-            }
++    FcPattern *pattern = nullptr;
++    FcCharSet *charset = nullptr;
++    QString descriptiveName;
++    QString renderFamily;
++    quint32 renderStyle = style;
++    int indexCount = 1;
+ 
++    if (!installed) {
++        int count = 0;
++        const QByteArray encodedName = QFile::encodeName(name);
++        pattern = FcFreeTypeQuery(reinterpret_cast<const FcChar8 *>(encodedName.constData()), face, nullptr, &count);
++        if (!pattern) {
+             return false;
+         }
+ 
+-        void free()
+-        {
+-            if (allocatedW && allocatedH) {
+-                XFreePixmap(xDisplay(), x11);
+-                allocatedW = allocatedH = 0;
++        QString family;
++        QString foundry;
++        int index = 0;
++        FC::getDetails(pattern, family, renderStyle, index, foundry);
++        descriptiveName = FC::createName(pattern);
++        charset = charsetFromPattern(pattern);
++        FcPatternDestroy(pattern);
++        pattern = nullptr;
++
++        renderFamily = family;
++        indexCount = faceCountForFile(name);
++
++        const int appFontId = QFontDatabase::addApplicationFont(name);
++        if (appFontId < 0) {
++            if (charset) {
++                FcCharSetDestroy(charset);
++            }
++            return false;
++        }
++        const QStringList families = QFontDatabase::applicationFontFamilies(appFontId);
++        if (!family.isEmpty() && families.contains(family)) {
++            renderFamily = family;
++        } else if (!families.isEmpty()) {
++            renderFamily = families.constFirst();
++        }
++        if (renderFamily.isEmpty()) {
++            if (charset) {
++                FcCharSetDestroy(charset);
++            }
++            return false;
++        }
++    } else {
++        descriptiveName = FC::createName(name, style);
++        renderFamily = name;
++        renderStyle = style;
++
++        pattern = matchFontPattern(name, style);
++        if (pattern) {
++            charset = charsetFromPattern(pattern);
++            FcChar8 *file = nullptr;
++            if (FcPatternGetString(pattern, FC_FILE, 0, &file) == FcResultMatch && file) {
++                indexCount = faceCountForFile(QString::fromLocal8Bit(reinterpret_cast<const char *>(file)));
+             }
++            FcPatternDestroy(pattern);
++            pattern = nullptr;
+         }
++    }
+ 
+-        int currentW, currentH, allocatedW, allocatedH;
+-        Pixmap x11;
+-    };
+-
+-    Xft();
+-    ~Xft();
+-
+-    bool init(const QColor &txt, const QColor &bgnd, int w, int h);
+-    void freeColors();
+-    bool drawChar32Centre(XftFont *xftFont, quint32 ch, int w, int h) const;
+-    bool drawChar32(XftFont *xftFont, quint32 ch, int &x, int &y, int w, int h, int fontHeight, QRect &r) const;
+-    bool drawString(XftFont *xftFont, const QString &text, int x, int &y, int h) const;
+-    void drawString(const QString &text, int x, int &y, int h) const;
+-    bool drawGlyph(XftFont *xftFont, FT_UInt i, int &x, int &y, int w, int h, int fontHeight, bool oneLine, QRect &r) const;
+-    bool drawAllGlyphs(XftFont *xftFont,
+-                       int fontHeight,
+-                       int &x,
+-                       int &y,
+-                       int w,
+-                       int h,
+-                       QList<TChar> &chars,
+-                       bool oneLine = false,
+-                       int max = -1,
+-                       QRect *used = nullptr) const;
+-    bool drawAllChars(XftFont *xftFont, int fontHeight, int &x, int &y, int w, int h, bool oneLine = false, int max = -1, QRect *used = nullptr) const;
+-    QImage toImage(int w, int h) const;
+-
+-private:
+-    XftDraw *m_draw;
+-    XftColor m_txtColor, m_bgndColor;
+-    Pix m_pix;
+-    QImage::Format imageFormat;
+-};
+-
+-CFcEngine::Xft::Xft()
+-{
+-    m_draw = nullptr;
+-    m_txtColor.color.alpha = 0x0000;
+-    init(Qt::black, Qt::white, 64, 64);
++    m_installed = installed;
++    m_name = name;
++    m_style = style;
++    m_index = face;
++    m_indexCount = indexCount;
++    m_renderFamily = renderFamily;
++    m_renderStyle = renderStyle;
++    m_descriptiveName = descriptiveName;
++    m_charset = charset;
++    return true;
+ }
+ 
+-CFcEngine::Xft::~Xft()
++QFont CFcEngine::renderFont(int pixelSize) const
+ {
+-    freeColors();
+-    if (m_draw) {
+-        XftDrawDestroy(m_draw);
+-        m_draw = nullptr;
+-    }
++    QFont font = getQFont(m_renderFamily.isEmpty() ? m_name : m_renderFamily, m_renderStyle, 10);
++    font.setPixelSize(qMax(1, pixelSize));
++    return font;
+ }
+ 
+-bool CFcEngine::Xft::init(const QColor &txt, const QColor &bnd, int w, int h)
++bool CFcEngine::supportsCharacter(uint ucs4) const
+ {
+-    if (!xDisplay()) {
++    if (ucs4 > 0x10FFFF) {
+         return false;
+     }
+-
+-    if (m_draw
+-        && (txt.red() << 8 != m_txtColor.color.red || txt.green() << 8 != m_txtColor.color.green || txt.blue() << 8 != m_txtColor.color.blue
+-            || bnd.red() << 8 != m_bgndColor.color.red || bnd.green() << 8 != m_bgndColor.color.green || bnd.blue() << 8 != m_bgndColor.color.blue)) {
+-        freeColors();
++    if (m_charset) {
++        return FcCharSetHasChar(m_charset, ucs4) != 0;
+     }
++    const QFontMetrics metrics(renderFont(12));
++    return metrics.inFontUcs4(ucs4);
++}
+ 
+-    if (0x0000 == m_txtColor.color.alpha) {
+-        XRenderColor xrenderCol;
+-        Visual *visual = DefaultVisual(xDisplay(), 0);
+-        Colormap colorMap = DefaultColormap(xDisplay(), 0);
+-
+-        xrenderCol.red = bnd.red() << 8;
+-        xrenderCol.green = bnd.green() << 8;
+-        xrenderCol.blue = bnd.green() << 8;
+-        xrenderCol.alpha = 0xFFFF;
+-        XftColorAllocValue(xDisplay(), visual, colorMap, &xrenderCol, &m_bgndColor);
+-        xrenderCol.red = txt.red() << 8;
+-        xrenderCol.green = txt.green() << 8;
+-        xrenderCol.blue = txt.green() << 8;
+-        xrenderCol.alpha = 0xFFFF;
+-        XftColorAllocValue(xDisplay(), visual, colorMap, &xrenderCol, &m_txtColor);
++bool CFcEngine::supportsString(const QString &text) const
++{
++    const QList<uint> codepoints = text.toUcs4();
++    for (uint cp : codepoints) {
++        if (QChar::isSpace(static_cast<char32_t>(cp))) {
++            continue;
++        }
++        if (!supportsCharacter(cp)) {
++            return false;
++        }
+     }
++    return true;
++}
+ 
+-    XVisualInfo defaultVinfo;
+-    defaultVinfo.depth = DefaultDepth(xDisplay(), 0);
+-    // normal/failsafe
+-    imageFormat = QImage::Format_RGB32; // 24bit
+-    switch (defaultVinfo.depth) {
+-    case 32:
+-        imageFormat = QImage::Format_ARGB32_Premultiplied;
+-        break;
+-    case 30:
+-        imageFormat = QImage::Format_RGB30;
+-        break;
+-    case 16:
+-        imageFormat = QImage::Format_RGB16;
+-        break;
+-    case 8:
+-        imageFormat = QImage::Format_Grayscale8;
+-        break;
+-    default:
+-        break;
++QString CFcEngine::choosePreviewText(const QString &preferred) const
++{
++    QString text = preferred.isEmpty() ? getDefaultPreviewString() : preferred;
++    if (supportsString(text)) {
++        return text;
+     }
+-    if (defaultVinfo.depth == 30 || defaultVinfo.depth == 32) {
+-        // detect correct format
+-        int num_vinfo = 0;
+-        defaultVinfo.visual = DefaultVisual(xDisplay(), 0);
+-        defaultVinfo.screen = 0;
+-        defaultVinfo.visualid = XVisualIDFromVisual(defaultVinfo.visual);
+-        XVisualInfo *vinfo = XGetVisualInfo(xDisplay(), VisualIDMask | VisualScreenMask | VisualDepthMask, &defaultVinfo, &num_vinfo);
+-        for (int i = 0; i < num_vinfo; ++i) {
+-            if (vinfo[i].visual == defaultVinfo.visual) {
+-                if (defaultVinfo.depth == 30) {
+-                    if (vinfo[i].red_mask == 0x3ff) {
+-                        imageFormat = QImage::Format_BGR30;
+-                    } else if (vinfo[i].blue_mask == 0x3ff) {
+-                        imageFormat = QImage::Format_RGB30;
+-                    }
+-                } else if (defaultVinfo.depth == 32) {
+-                    if (vinfo[i].blue_mask == 0xff) {
+-                        imageFormat = QImage::Format_ARGB32_Premultiplied;
+-                    } else if (vinfo[i].red_mask == 0x3ff) {
+-                        imageFormat = QImage::Format_A2BGR30_Premultiplied;
+-                    } else if (vinfo[i].blue_mask == 0x3ff) {
+-                        imageFormat = QImage::Format_A2RGB30_Premultiplied;
+-                    }
+-                }
+-                break;
+-            }
+-        }
+-        XFree(vinfo);
++    const QString upper = text.toUpper();
++    if (upper != text && supportsString(upper)) {
++        return upper;
+     }
+-
+-    if (m_pix.allocate(w, h) && m_draw) {
+-        XftDrawChange(m_draw, m_pix.x11);
++    const QString lower = text.toLower();
++    if (lower != text && supportsString(lower)) {
++        return lower;
+     }
+-
+-    if (!m_draw) {
+-        m_draw = XftDrawCreate(xDisplay(), m_pix.x11, DefaultVisual(xDisplay(), 0), DefaultColormap(xDisplay(), 0));
++    const QString fallback = firstSupportedText(m_charset, 24);
++    if (!fallback.isEmpty()) {
++        return fallback;
+     }
+-
+-    if (m_draw) {
+-        XftDrawRect(m_draw, &m_bgndColor, 0, 0, w, h);
++    const QString aa = QStringLiteral("Aa");
++    if (supportsString(aa)) {
++        return aa;
+     }
+-
+-    return m_draw;
++    return {};
+ }
+ 
+-void CFcEngine::Xft::freeColors()
++void CFcEngine::drawName(QPainter &painter, int x, int &y, int h, const QColor &color)
+ {
+-    // FIXME: no Xft on Wayland
+-    if (!xDisplay()) {
++    Q_UNUSED(h)
++    if (m_descriptiveName.isEmpty()) {
+         return;
+     }
+ 
+-    XftColorFree(xDisplay(), DefaultVisual(xDisplay(), 0), DefaultColormap(xDisplay(), 0), &m_txtColor);
+-    XftColorFree(xDisplay(), DefaultVisual(xDisplay(), 0), DefaultColormap(xDisplay(), 0), &m_bgndColor);
+-    m_txtColor.color.alpha = 0x0000;
++    const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
++    QFont font = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
++    font.setPixelSize(qMax(12, qRound(12 * dpr)));
++    const QFontMetricsF metrics(font);
++    painter.setFont(font);
++    painter.setPen(color);
++    painter.drawText(QPointF(x, y + metrics.ascent()), m_descriptiveName);
++    y += qCeil(metrics.height());
+ }
+ 
+-bool CFcEngine::Xft::drawChar32Centre(XftFont *xftFont, quint32 ch, int w, int h) const
++QImage CFcEngine::drawPreview(const QString &name, quint32 style, int faceNo, const QColor &txt, const QColor &bgnd, int h)
+ {
+-    if (XftCharExists(xDisplay(), xftFont, ch)) {
+-        XGlyphInfo extents;
++    QImage img;
++    if (name.isEmpty()) {
++        return img;
++    }
++    if (!(name == m_name && style == m_style && File::equalIndex(faceNo, m_index)) && !parse(name, style, faceNo)) {
++        return img;
++    }
+ 
+-        XftTextExtents32(xDisplay(), xftFont, &ch, 1, &extents);
++    getSizes();
++    if (h <= 0) {
++        return img;
++    }
+ 
+-        int rx(((w - extents.width) / 2) + extents.x), ry(((h - extents.height) / 2) + (extents.y));
++    const QString text = choosePreviewText(m_previewString);
++    if (text.isEmpty()) {
++        return img;
++    }
+ 
+-        XftDrawString32(m_draw, &m_txtColor, xftFont, rx, ry, &ch, 1);
+-        return true;
++    const int pixelSize = qMax(1, int(h * 0.75) - 2);
++    const QFont font = renderFont(pixelSize);
++    const QFontMetricsF metrics(font);
++    const int textWidth = qCeil(metrics.horizontalAdvance(text));
++    if (textWidth <= 0) {
++        return img;
+     }
+ 
+-    return false;
+-}
++    const int width = qMin(textWidth + 2 * constPreviewPadding, constMaxPreviewWidth);
++    img = QImage(width, h, QImage::Format_ARGB32_Premultiplied);
++    img.fill(bgnd.alpha() < 255 ? QColor(Qt::transparent) : bgnd);
+ 
+-static const int constBorder = 2;
++    QPainter painter(&img);
++    painter.setRenderHint(QPainter::Antialiasing, true);
++    painter.setRenderHint(QPainter::TextAntialiasing, true);
++    painter.setPen(txt);
++    painter.setFont(font);
++    const qreal baseline = qMax(metrics.ascent(), (h - metrics.height()) / 2.0 + metrics.ascent());
++    painter.drawText(QPointF(constPreviewPadding, baseline), text);
++    return img;
++}
+ 
+-bool CFcEngine::Xft::drawChar32(XftFont *xftFont, quint32 ch, int &x, int &y, int w, int h, int fontHeight, QRect &r) const
++QImage CFcEngine::draw(const QString &name, quint32 style, int faceNo, const QColor &txt, const QColor &bgnd, int fSize, const QString &text_)
+ {
+-    r = QRect();
+-    if (XftCharExists(xDisplay(), xftFont, ch)) {
+-        XGlyphInfo extents;
+-
+-        XftTextExtents32(xDisplay(), xftFont, &ch, 1, &extents);
+-
+-        if (extents.x > 0) {
+-            x += extents.x;
+-        }
+-
+-        if (x + extents.width + constBorder > w) {
+-            x = 0;
+-            if (extents.x > 0) {
+-                x += extents.x;
+-            }
+-            y += fontHeight + constBorder;
+-        }
++    QImage img;
++    if (name.isEmpty() || fSize <= 0) {
++        return img;
++    }
++    if (!(name == m_name && style == m_style && File::equalIndex(faceNo, m_index)) && !parse(name, style, faceNo)) {
++        return img;
++    }
+ 
+-        if (y < h) {
+-            r = QRect(x - extents.x, y - extents.y, extents.width + constBorder, extents.height);
++    getSizes();
++    const QString text = text_.isEmpty() ? choosePreviewText(m_previewString) : text_;
++    if (text.isEmpty()) {
++        return img;
++    }
+ 
+-            XftDrawString32(m_draw, &m_txtColor, xftFont, x, y, &ch, 1);
+-            x += extents.xOff + constBorder;
+-            return true;
+-        }
+-        return false;
++    const QFont font = renderFont(fSize);
++    const QFontMetricsF metrics(font);
++    const int width = qCeil(metrics.horizontalAdvance(text));
++    const int height = qCeil(metrics.height());
++    if (width <= 0 || height <= 0) {
++        return img;
+     }
+ 
+-    return true;
++    img = QImage(width, height, QImage::Format_ARGB32_Premultiplied);
++    img.fill(bgnd.alpha() < 255 ? QColor(Qt::transparent) : bgnd);
++
++    QPainter painter(&img);
++    painter.setRenderHint(QPainter::Antialiasing, true);
++    painter.setRenderHint(QPainter::TextAntialiasing, true);
++    painter.setPen(txt);
++    painter.setFont(font);
++    painter.drawText(QPointF(0, metrics.ascent()), text);
++    return img;
+ }
+ 
+-bool CFcEngine::Xft::drawString(XftFont *xftFont, const QString &text, int x, int &y, int h) const
++QImage CFcEngine::draw(const QString &name,
++                       quint32 style,
++                       int faceNo,
++                       const QColor &txt,
++                       const QColor &bgnd,
++                       int w,
++                       int h,
++                       bool thumb,
++                       const QList<TRange> &range,
++                       QList<TChar> *chars)
+ {
+-    XGlyphInfo extents;
+-    const FcChar16 *str = (FcChar16 *)(text.utf16());
+-
+-    XftTextExtents16(xDisplay(), xftFont, str, text.length(), &extents);
+-    if (y + extents.height <= h) {
+-        XftDrawString16(m_draw, &m_txtColor, xftFont, x, y + extents.y, str, text.length());
++    QImage img;
++    if (chars) {
++        chars->clear();
+     }
+-    if (extents.height > 0) {
+-        y += extents.height;
+-        return true;
++    if (name.isEmpty()) {
++        return img;
+     }
+-    return false;
+-}
+-
+-void CFcEngine::Xft::drawString(const QString &text, int x, int &y, int h) const
+-{
+-    QFont qt(QFontDatabase::systemFont(QFontDatabase::GeneralFont));
+-    XftFont *xftFont = XftFontOpen(xDisplay(),
+-                                   0,
+-                                   FC_FAMILY,
+-                                   FcTypeString,
+-                                   (const FcChar8 *)(qt.family().toUtf8().data()),
+-                                   FC_WEIGHT,
+-                                   FcTypeInteger,
+-                                   qt.bold() ? FC_WEIGHT_BOLD : FC_WEIGHT_REGULAR,
+-                                   FC_SLANT,
+-                                   FcTypeInteger,
+-                                   qt.italic() ? FC_SLANT_ITALIC : FC_SLANT_ROMAN,
+-                                   FC_SIZE,
+-                                   FcTypeDouble,
+-                                   (double)qt.pointSize(),
+-                                   NULL);
+-
+-    if (xftFont) {
+-        drawString(xftFont, text, x, y, h);
+-        closeFont(xftFont);
++    if (!(name == m_name && style == m_style && File::equalIndex(faceNo, m_index)) && !parse(name, style, faceNo)) {
++        return img;
+     }
+-}
+-
+-bool CFcEngine::Xft::drawGlyph(XftFont *xftFont, FT_UInt i, int &x, int &y, int w, int h, int fontHeight, bool oneLine, QRect &r) const
+-{
+-    XGlyphInfo extents;
+-
+-    XftGlyphExtents(xDisplay(), xftFont, &i, 1, &extents);
+ 
+-    if (0 == extents.width || 0 == extents.height) {
+-        r = QRect(0, 0, 0, 0);
+-        return true;
++    getSizes();
++    if (m_sizes.isEmpty()) {
++        return img;
+     }
+ 
+-    if (x + extents.width + 2 > w) {
+-        if (oneLine) {
+-            return false;
+-        }
+-
+-        x = 0;
+-        y += fontHeight + 2;
++    const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
++    const int width = qRound(w * dpr);
++    const int height = qRound(h * dpr);
++    if (width <= 0 || height <= 0) {
++        return img;
+     }
+-
+-    if (y < h) {
+-        XftDrawGlyphs(m_draw, &m_txtColor, xftFont, x, y, &i, 1);
+-        r = QRect(x - extents.x, y - extents.y, extents.width + constBorder, extents.height);
+-        x += extents.width + 2;
+-
+-        return true;
++    if (thumb && (height > 256 || width != height)) {
++        thumb = false;
+     }
+-    return false;
+-}
+-
+-bool CFcEngine::Xft::drawAllGlyphs(XftFont *xftFont, int fontHeight, int &x, int &y, int w, int h, QList<TChar> &chars, bool oneLine, int max, QRect *used)
+-    const
+-{
+-    bool rv(false);
+ 
+-    if (xftFont) {
+-        FT_Face face = XftLockFace(xftFont);
++    img = QImage(width, height, QImage::Format_ARGB32_Premultiplied);
++    img.fill(bgnd.alpha() < 255 ? QColor(Qt::transparent) : bgnd);
+ 
+-        if (face) {
+-            int space(fontHeight / 10), drawn(0);
+-            QRect r;
++    QPainter painter(&img);
++    painter.setRenderHint(QPainter::Antialiasing, true);
++    painter.setRenderHint(QPainter::TextAntialiasing, true);
++    painter.setPen(txt);
+ 
+-            if (!space) {
+-                space = 1;
+-            }
+-
+-            // Build a map from glyph index to character code
+-            QHash<FT_UInt, quint32> glyphToChar;
+-            FT_UInt gindex;
+-            FT_ULong charcode = FT_Get_First_Char(face, &gindex);
+-            while (gindex != 0) {
+-                glyphToChar[gindex] = charcode;
+-                charcode = FT_Get_Next_Char(face, charcode, &gindex);
+-            }
++    bool rendered = false;
+ 
+-            rv = true;
+-            y += fontHeight;
+-            for (int i = 1; i < face->num_glyphs && y < h; ++i) {
+-                if (drawGlyph(xftFont, i, x, y, w, h, fontHeight, oneLine, r)) {
+-                    if (r.height() > 0) {
+-                        if (used) {
+-                            if (used->isEmpty()) {
+-                                *used = r;
+-                            } else {
+-                                *used = used->united(r);
+-                            }
+-                        }
+-                        // Add character info for tooltip
+-                        if (!r.isEmpty() && glyphToChar.contains(i)) {
+-                            chars.append(TChar(r, glyphToChar[i]));
+-                        }
+-                        if (max > 0 && ++drawn >= max) {
+-                            break;
+-                        }
+-                    }
+-                } else {
++    if (thumb) {
++        const QString sample = choosePreviewText(QStringLiteral("Aa"));
++        if (!sample.isEmpty()) {
++            int pixelSize = qMax(4, int(height * 0.8));
++            QFont font = renderFont(pixelSize);
++            QFontMetricsF metrics(font);
++            for (int i = 0; i < 10; ++i) {
++                const QRectF bounds = metrics.boundingRect(sample);
++                if (bounds.width() <= width * 0.9 && bounds.height() <= height * 0.8) {
+                     break;
+                 }
++                pixelSize = qMax(4, int(pixelSize * 0.8));
++                font = renderFont(pixelSize);
++                metrics = QFontMetricsF(font);
+             }
+-
+-            if (oneLine) {
+-                x = 0;
+-            }
+-            XftUnlockFace(xftFont);
++            const QRectF bounds = metrics.boundingRect(sample);
++            painter.setFont(font);
++            painter.drawText(QPointF((width - bounds.width()) / 2.0 - bounds.x(), (height - bounds.height()) / 2.0 - bounds.y()), sample);
+         }
+-    }
+-
+-    return rv;
+-}
+-
+-bool CFcEngine::Xft::drawAllChars(XftFont *xftFont, int fontHeight, int &x, int &y, int w, int h, bool oneLine, int max, QRect *used) const
+-{
+-    bool rv(false);
+-
+-    if (xftFont) {
+-        FT_Face face = XftLockFace(xftFont);
++        rendered = true;
++    } else {
++        const bool singleCharacter = range.size() == 1 && !range.first().null() && range.first().to == 0;
++        int x = 0;
++        int y = 0;
+ 
+-        if (face) {
+-            int space(fontHeight / 10), drawn(0);
+-            QRect r;
++        if (!singleCharacter) {
++            drawName(painter, 0, y, height, txt);
++        }
+ 
+-            if (!space) {
+-                space = 1;
++        const QFont gridFont = renderFont(alphaSize());
++        const QFontMetricsF gridMetrics(gridFont);
++        const int lineHeight = qCeil(gridMetrics.height());
++        const int gap = constBorder;
++
++        auto isSupported = [&](uint cp) {
++            return m_charset ? FcCharSetHasChar(m_charset, cp) != 0 : gridMetrics.inFontUcs4(cp);
++        };
++
++        auto drawGridCharacter = [&](uint cp) -> bool {
++            const char32_t ucs4 = static_cast<char32_t>(cp);
++            const QString text = QString::fromUcs4(&ucs4, 1);
++            const qreal advance = gridMetrics.horizontalAdvance(text);
++            if (advance <= 0) {
++                return true;
+             }
++            if (x + advance > width) {
++                x = 0;
++                y += lineHeight;
++            }
++            if (y + lineHeight > height) {
++                return false;
++            }
++            painter.setFont(gridFont);
++            painter.drawText(QPointF(x, y + gridMetrics.ascent()), text);
++            if (chars) {
++                chars->append(TChar(QRect(x, y, qCeil(advance), lineHeight), cp));
++            }
++            x += qCeil(advance) + gap;
++            return true;
++        };
+ 
+-            rv = true;
+-            y += fontHeight;
+-
+-            FT_Select_Charmap(face, FT_ENCODING_UNICODE);
+-            for (int cmap = 0; cmap < face->num_charmaps; ++cmap) {
+-                if (face->charmaps[cmap] && FT_ENCODING_ADOBE_CUSTOM == face->charmaps[cmap]->encoding) {
+-                    FT_Select_Charmap(face, FT_ENCODING_ADOBE_CUSTOM);
++        if (singleCharacter) {
++            const uint cp = range.first().from;
++            if (!supportsCharacter(cp) || QChar::isSpace(static_cast<char32_t>(cp))) {
++                return {};
++            }
++            const int pixelSize = qMax(4, int(qMin(width, height) * 0.85));
++            const QFont font = renderFont(pixelSize);
++            const QFontMetricsF metrics(font);
++            const char32_t ucs4 = static_cast<char32_t>(cp);
++            const QString text = QString::fromUcs4(&ucs4, 1);
++            const QRectF bounds = metrics.boundingRect(text);
++            if (bounds.width() <= 0 || bounds.height() <= 0) {
++                return {};
++            }
++            painter.setFont(font);
++            painter.drawText(QPointF((width - bounds.width()) / 2.0 - bounds.x(), (height - bounds.height()) / 2.0 - bounds.y()), text);
++            rendered = true;
++        } else if (range.isEmpty()) {
++            auto drawSampleLine = [&](const QString &sample) {
++                const QString usable = usableText(sample, m_charset, gridMetrics);
++                if (usable.isEmpty() || y + lineHeight > height) {
++                    return;
++                }
++                painter.setFont(gridFont);
++                painter.drawText(QPointF(0, y + gridMetrics.ascent()), usable);
++                y += lineHeight;
++            };
++
++            drawSampleLine(getLowercaseLetters());
++            drawSampleLine(getUppercaseLetters());
++            drawSampleLine(getPunctuation());
++            y += 2;
++
++            const QString previewText = choosePreviewText(m_previewString);
++            if (!previewText.isEmpty()) {
++                for (int size : m_sizes) {
++                    const QFont font = renderFont(size);
++                    const QFontMetricsF metrics(font);
++                    if (y + metrics.height() > height) {
++                        break;
++                    }
++                    painter.setFont(font);
++                    painter.drawText(QPointF(0, y + metrics.ascent()), previewText);
++                    y += qCeil(metrics.height());
++                }
++            }
++            rendered = true;
++        } else if (range.size() == 1 && range.first().null()) {
++            for (uint cp = 0x20; cp <= 0x10FFFF; ++cp) {
++                if (!isSupported(cp) || QChar::isSpace(static_cast<char32_t>(cp))) {
++                    continue;
++                }
++                if (!drawGridCharacter(cp)) {
+                     break;
+                 }
+             }
+-
+-            for (unsigned int i = 1; i < 65535 && y < h; ++i) {
+-                int glyph = FT_Get_Char_Index(face, i);
+-
+-                if (glyph) {
+-                    if (drawGlyph(xftFont, glyph, x, y, w, h, fontHeight, oneLine, r)) {
+-                        if (r.height() > 0) {
+-                            if (used) {
+-                                if (used->isEmpty()) {
+-                                    *used = r;
+-                                } else {
+-                                    *used = used->united(r);
+-                                }
+-                            }
+-                            if (max > 0 && ++drawn >= max) {
+-                                break;
+-                            }
++            rendered = true;
++        } else {
++            bool full = false;
++            for (const TRange &tr : range) {
++                const uint end = qMin<uint>(tr.to, 0x10FFFF);
++                if (tr.from > end) {
++                    continue;
++                }
++                for (uint cp = tr.from; cp <= end; ++cp) {
++                    if (isSupported(cp) && !QChar::isSpace(static_cast<char32_t>(cp))) {
++                        if (!drawGridCharacter(cp)) {
++                            full = true;
++                            break;
+                         }
+-                    } else {
++                    }
++                    if (cp == end) {
+                         break;
+                     }
+                 }
++                if (full) {
++                    break;
++                }
+             }
+-
+-            if (oneLine) {
+-                x = 0;
+-            }
+-            XftUnlockFace(xftFont);
++            rendered = true;
+         }
+     }
+ 
+-    return rv;
+-}
+-
+-void cleanupXImage(void *data)
+-{
+-    XDestroyImage((XImage *)data);
++    img.setDevicePixelRatio(dpr);
++    return rendered ? img : QImage();
+ }
+ 
+-QImage CFcEngine::Xft::toImage(int w, int h) const
++QFont CFcEngine::getQFont(const QString &family, quint32 style, int size)
+ {
+-    Q_UNUSED(w)
+-    Q_UNUSED(h)
+-
+-    if (!XftDrawPicture(m_draw)) {
+-        return {};
+-    }
+-    auto xImage = XGetImage(xDisplay(), m_pix.x11, 0, 0, m_pix.currentW, m_pix.currentH, ~0, ZPixmap);
+-    if (!xImage) {
+-        return {};
+-    }
+-    if (imageFormat == QImage::Format_RGB32) {
+-        // the RGB32 format requires data format 0xffRRGGBB, ensure that this fourth byte really is 0xff
+-        // (i.e. when using NVidia proprietary driver)
+-        auto lData = reinterpret_cast<quint32 *>(xImage->data);
+-        const size_t count = static_cast<size_t>(xImage->bytes_per_line / 4) * static_cast<size_t>(xImage->height);
+-        for (size_t iIter = 0; iIter < count; iIter++) {
+-            lData[iIter] |= 0xff000000;
+-        }
+-    }
+-    return {(const uchar *)xImage->data, xImage->width, xImage->height, xImage->bytes_per_line, imageFormat, &cleanupXImage, xImage};
+-}
++    int weight = 0;
++    int width = 0;
++    int slant = 0;
++    FC::decomposeStyleVal(style, weight, width, slant);
+ 
+-inline int point2Pixel(int point)
+-{
+-    return (point * QX11Info::appDpiX() + 36) / 72;
++    QFont font(family, size, fcToQtWeight(weight), fcToQtSlant(slant));
++#ifndef KFI_FC_NO_WIDTHS
++    font.setStretch(fcToQtWidth(width));
++#endif
++    return font;
+ }
+ 
+-static bool hasStr(XftFont *font, QString &str)
++QString CFcEngine::getDefaultPreviewString()
+ {
+-    unsigned int slen = str.length(), ch;
+-
+-    for (ch = 0; ch < slen; ++ch) {
+-        if (!FcCharSetHasChar(font->charset, str[ch].unicode())) {
+-            return false;
+-        }
+-    }
+-    return true;
++    return i18ndc("kfontinst", "A sentence that uses all of the letters of the alphabet", "The quick brown fox jumps over the lazy dog");
+ }
+ 
+-static QString usableStr(XftFont *font, QString &str)
++QString CFcEngine::getUppercaseLetters()
+ {
+-    unsigned int slen = str.length(), ch;
+-    QString newStr;
+-
+-    for (ch = 0; ch < slen; ++ch) {
+-        if (FcCharSetHasChar(font->charset, str[ch].unicode())) {
+-            newStr += str[ch];
+-        }
+-    }
+-    return newStr;
++    return i18ndc("kfontinst", "All of the letters of the alphabet, uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+ }
+ 
+-static bool isFileName(const QString &name, quint32 style)
++QString CFcEngine::getLowercaseLetters()
+ {
+-    return QLatin1Char('/') == name[0] || KFI_NO_STYLE_INFO == style;
++    return i18ndc("kfontinst", "All of the letters of the alphabet, lowercase", "abcdefghijklmnopqrstuvwxyz");
+ }
+ 
+-static void setTransparentBackground(QImage &img, const QColor &col)
+-{
+-    // Convert background to transparent, and text to correct colour...
+-    img = img.convertToFormat(QImage::Format_ARGB32);
+-    for (int x = 0; x < img.width(); ++x) {
+-        for (int y = 0; y < img.height(); ++y) {
+-            int v(qRed(img.pixel(x, y)));
+-            img.setPixel(x, y, qRgba(qMin(col.red() + v, 255), qMin(col.green() + v, 255), qMin(col.blue() + v, 255), 255 - v));
+-        }
+-    }
+-}
+-
+-CFcEngine::CFcEngine(bool init)
+-    : m_index(-1)
+-    , m_indexCount(1)
+-    , m_alphaSizeIndex(-1)
+-    , m_previewString(getDefaultPreviewString())
+-    , m_xft(nullptr)
+-{
+-    if (init) {
+-        reinit();
+-    }
+-}
+-
+-CFcEngine::~CFcEngine()
+-{
+-    // Clear any fonts that may have been added...
+-    FcConfigAppFontClear(FcConfigGetCurrent());
+-    delete m_xft;
+-}
+-
+-void CFcEngine::readConfig(KConfig &cfg)
+-{
+-    cfg.group(QStringLiteral(KFI_PREVIEW_GROUP)).readEntry(QStringLiteral(KFI_PREVIEW_STRING_KEY), getDefaultPreviewString());
+-}
+-
+-void CFcEngine::writeConfig(KConfig &cfg)
+-{
+-    cfg.group(QStringLiteral(KFI_PREVIEW_GROUP)).writeEntry(QStringLiteral(KFI_PREVIEW_STRING_KEY), m_previewString);
+-}
+-
+-QImage CFcEngine::drawPreview(const QString &name, quint32 style, int faceNo, const QColor &txt, const QColor &bgnd, int h)
+-{
+-    QImage img;
+-
+-    if (!name.isEmpty() && ((name == m_name && style == m_style && File::equalIndex(faceNo, m_index)) || parse(name, style, faceNo))) {
+-        static const int constOffset = 2;
+-        static const int constInitialWidth = 1536;
+-
+-        getSizes();
+-
+-        if (!m_sizes.isEmpty()) {
+-            //
+-            // Calculate size of text...
+-            int fSize = ((int)(h * 0.75)) - 2, origHeight(0);
+-            bool needAlpha(bgnd.alpha() < 255);
+-
+-            if (!m_scalable) // Then need to get nearest size...
+-            {
+-                int bSize = 0;
+-
+-                for (int s = 0; s < m_sizes.size(); ++s) {
+-                    if (m_sizes[s] <= fSize || 0 == bSize) {
+-                        bSize = m_sizes[s];
+-                    }
+-                }
+-                fSize = bSize;
+-                if (bSize > h) {
+-                    origHeight = h;
+-                    h = bSize + 8;
+-                }
+-            }
+-
+-            if (xft()->init(needAlpha ? Qt::black : txt, needAlpha ? Qt::white : bgnd, constInitialWidth, h)) {
+-                XftFont *xftFont = getFont(fSize);
+-                QString text(m_previewString);
+-
+-                if (xftFont) {
+-                    bool rv = false;
+-                    int usedWidth = 0;
+-
+-                    if (hasStr(xftFont, text) || hasStr(xftFont, text = std::move(text).toUpper()) || hasStr(xftFont, text = std::move(text).toLower())) {
+-                        XGlyphInfo extents;
+-                        const FcChar16 *str = (FcChar16 *)(text.utf16());
+-
+-                        XftTextExtents16(xDisplay(), xftFont, str, text.length(), &extents);
+-
+-                        int y = (h - extents.height) / 2;
+-
+-                        rv = xft()->drawString(xftFont, text, constOffset, y, h);
+-                        usedWidth = extents.width;
+-                    } else {
+-                        int x = constOffset, y = constOffset;
+-                        QRect used;
+-                        QList<TChar> chars;
+-
+-                        rv = xft()->drawAllGlyphs(xftFont, fSize, x, y, constInitialWidth, h, chars, true, text.length(), &used);
+-                        if (rv) {
+-                            usedWidth = used.width();
+-                        }
+-                    }
+-
+-                    if (rv) {
+-                        img = xft()->toImage(constInitialWidth, h);
+-                        if (!img.isNull()) {
+-                            if (origHeight) {
+-                                int width = (int)((usedWidth * (double)(((double)h) / ((double)origHeight))) + 0.5);
+-                                img =
+-                                    img.scaledToHeight(origHeight, Qt::SmoothTransformation)
+-                                        .copy(0, 0, width + (2 * constOffset) < constInitialWidth ? width + (2 * constOffset) : constInitialWidth, origHeight);
+-                            } else {
+-                                img = img.copy(0, 0, usedWidth + (2 * constOffset) < constInitialWidth ? usedWidth + (2 * constOffset) : constInitialWidth, h);
+-                            }
+-
+-                            if (needAlpha) {
+-                                setTransparentBackground(img, txt);
+-                            }
+-                        }
+-                    }
+-                    closeFont(xftFont);
+-                }
+-            }
+-        }
+-    }
+-
+-    return img;
+-}
+-
+-QImage CFcEngine::draw(const QString &name, quint32 style, int faceNo, const QColor &txt, const QColor &bgnd, int fSize, const QString &text_)
+-{
+-    QImage img;
+-    QString text = text_;
+-
+-    if (!name.isEmpty() && ((name == m_name && style == m_style) || parse(name, style, faceNo))) {
+-        getSizes();
+-
+-        if (!m_sizes.isEmpty()) {
+-            if (!m_scalable) // Then need to get nearest size...
+-            {
+-                int bSize = 0;
+-
+-                for (int s = 0; s < m_sizes.size(); ++s) {
+-                    if (m_sizes[s] <= fSize || 0 == bSize) {
+-                        bSize = m_sizes[s];
+-                    }
+-                }
+-                fSize = bSize;
+-            }
+-
+-            int h = fSize;
+-            int w = 0;
+-
+-            XftFont *xftFont = getFont(fSize);
+-
+-            if (xftFont) {
+-                XGlyphInfo extents;
+-                const FcChar16 *str = (FcChar16 *)(text.utf16());
+-
+-                XftTextExtents16(xDisplay(), xftFont, str, text.length(), &extents);
+-
+-                h = extents.height;
+-                w = extents.width;
+-
+-                bool needAlpha(bgnd.alpha() < 255);
+-
+-                if (xft()->init(needAlpha ? Qt::black : txt, needAlpha ? Qt::white : bgnd, w, h)) {
+-                    bool rv = false;
+-
+-                    if (hasStr(xftFont, text) || hasStr(xftFont, text = std::move(text).toUpper()) || hasStr(xftFont, text = std::move(text).toLower())) {
+-                        XGlyphInfo extents;
+-                        const FcChar16 *str = (FcChar16 *)(text.utf16());
+-
+-                        XftTextExtents16(xDisplay(), xftFont, str, text.length(), &extents);
+-
+-                        int x = 0, y = 0;
+-
+-                        rv = xft()->drawString(xftFont, text, x, y, h);
+-                    } else {
+-                        int x = 0, y = 0;
+-                        QRect used;
+-                        QList<TChar> chars;
+-
+-                        rv = xft()->drawAllGlyphs(xftFont, h, x, y, w, h, chars, true, text.length(), &used);
+-                    }
+-
+-                    if (rv) {
+-                        img = xft()->toImage(w, h);
+-                        if (!img.isNull()) {
+-                            img = img.copy(0, 0, w, h);
+-
+-                            if (needAlpha) {
+-                                setTransparentBackground(img, txt);
+-                            }
+-                        }
+-                    }
+-                }
+-                closeFont(xftFont);
+-            }
+-        }
+-    }
+-
+-    return img;
+-}
+-
+-QImage CFcEngine::draw(const QString &name,
+-                       quint32 style,
+-                       int faceNo,
+-                       const QColor &txt,
+-                       const QColor &bgnd,
+-                       int w,
+-                       int h,
+-                       bool thumb,
+-                       const QList<TRange> &range,
+-                       QList<TChar> *chars)
+-{
+-    QImage img;
+-    const qreal dpr = qApp->devicePixelRatio();
+-    w = w * dpr;
+-    h = h * dpr;
+-    bool rv = false;
+-
+-    if (chars) {
+-        chars->clear();
+-    }
+-
+-    if (!name.isEmpty() && ((name == m_name && style == m_style && File::equalIndex(faceNo, m_index)) || parse(name, style, faceNo))) {
+-        //
+-        // We allow kio_thumbnail to cache our thumbs. Normal is 128x128, and large is 256x256
+-        // ...if kio_thumbnail asks us for a bigger size, then it is probably the file info dialog, in
+-        // which case treat it as a normal preview...
+-        if (thumb && (h > 256 || w != h)) {
+-            thumb = false;
+-        }
+-
+-        int x = 0, y = 0;
+-
+-        getSizes();
+-
+-        if (!m_sizes.isEmpty()) {
+-            int imgWidth(thumb && m_scalable ? w * 4 : w), imgHeight(thumb && m_scalable ? h * 4 : h);
+-            bool needAlpha(bgnd.alpha() < 255);
+-
+-            if (xft()->init(needAlpha ? Qt::black : txt, needAlpha ? Qt::white : bgnd, imgWidth, imgHeight)) {
+-                XftFont *xftFont = nullptr;
+-                int line1Pos(0), line2Pos(0);
+-                QRect used(0, 0, 0, 0);
+-
+-                if (thumb) {
+-                    QString text(m_scalable ? i18ndc("kfontinst", "First letter of the alphabet (in upper then lower case)", "Aa")
+-                                            : i18ndc("kfontinst",
+-                                                     "All letters of the alphabet (in upper/lower case pairs), followed by numbers",
+-                                                     "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789"));
+-                    //
+-                    // Calculate size of text...
+-                    int fSize = h;
+-
+-                    if (!m_scalable) // Then need to get nearest size...
+-                    {
+-                        int bSize = 0;
+-
+-                        for (int s = 0; s < m_sizes.size(); ++s) {
+-                            if (m_sizes[s] <= fSize || 0 == bSize) {
+-                                bSize = m_sizes[s];
+-                            }
+-                        }
+-                        fSize = bSize;
+-                    }
+-
+-                    xftFont = getFont(fSize);
+-
+-                    if (xftFont) {
+-                        QString valid(usableStr(xftFont, text));
+-
+-                        y = fSize;
+-                        rv = true;
+-
+-                        if (m_scalable) {
+-                            if (valid.length() != text.length()) {
+-                                text = getPunctuation().mid(1, 2); // '1' '2'
+-                                valid = usableStr(xftFont, text);
+-                            }
+-                        } else if (valid.length() < (text.length() / 2)) {
+-                            for (int i = 0; i < 3; ++i) {
+-                                text = 0 == i ? getUppercaseLetters() : 1 == i ? getLowercaseLetters() : getPunctuation();
+-                                valid = usableStr(xftFont, text);
+-
+-                                if (valid.length() >= (text.length() / 2)) {
+-                                    break;
+-                                }
+-                            }
+-                        }
+-
+-                        if (m_scalable ? valid.length() != text.length() : valid.length() < (text.length() / 2)) {
+-                            xft()->drawAllChars(xftFont, fSize, x, y, imgWidth, imgHeight, true, m_scalable ? 2 : -1, m_scalable ? &used : nullptr);
+-                        } else {
+-                            QList<uint> ucs4(valid.toUcs4());
+-                            QRect r;
+-
+-                            for (int ch = 0; ch < ucs4.size(); ++ch) { // Display char by char so wraps...
+-                                if (xft()->drawChar32(xftFont, ucs4[ch], x, y, imgWidth, imgHeight, fSize, r)) {
+-                                    if (used.isEmpty()) {
+-                                        used = r;
+-                                    } else {
+-                                        used = used.united(r);
+-                                    }
+-                                } else {
+-                                    break;
+-                                }
+-                            }
+-                        }
+-
+-                        closeFont(xftFont);
+-                    }
+-                } else if (0 == range.count()) {
+-                    QString lowercase(getLowercaseLetters()), uppercase(getUppercaseLetters()), punctuation(getPunctuation());
+-
+-                    drawName(x, y, h);
+-                    y += 4;
+-                    line1Pos = y;
+-                    y += 8;
+-
+-                    xftFont = getFont(alphaSize());
+-                    if (xftFont) {
+-                        bool lc(hasStr(xftFont, lowercase)), uc(hasStr(xftFont, uppercase)), drawGlyphs = !lc && !uc;
+-
+-                        if (drawGlyphs) {
+-                            y -= 8;
+-                        } else {
+-                            QString validPunc(usableStr(xftFont, punctuation));
+-                            bool punc(validPunc.length() >= (punctuation.length() / 2));
+-
+-                            if (lc) {
+-                                xft()->drawString(xftFont, lowercase, x, y, h);
+-                            }
+-                            if (uc) {
+-                                xft()->drawString(xftFont, uppercase, x, y, h);
+-                            }
+-                            if (punc) {
+-                                xft()->drawString(xftFont, validPunc, x, y, h);
+-                            }
+-                            if (lc || uc || punc) {
+-                                line2Pos = y + 2;
+-                            }
+-                            y += 8;
+-                        }
+-
+-                        QString previewString(getPreviewString());
+-
+-                        if (!drawGlyphs) {
+-                            if (!lc && uc) {
+-                                previewString = std::move(previewString).toUpper();
+-                            }
+-                            if (!uc && lc) {
+-                                previewString = std::move(previewString).toLower();
+-                            }
+-                        }
+-
+-                        closeFont(xftFont);
+-                        for (int s = 0; s < m_sizes.size(); ++s) {
+-                            if ((xftFont = getFont(m_sizes[s]))) {
+-                                int fontHeight = xftFont->ascent + xftFont->descent;
+-
+-                                rv = true;
+-                                if (drawGlyphs) {
+-                                    xft()->drawAllChars(xftFont, fontHeight, x, y, w, h, m_sizes.count() > 1);
+-                                } else {
+-                                    xft()->drawString(xftFont, previewString, x, y, h);
+-                                }
+-                                closeFont(xftFont);
+-                            }
+-                        }
+-                    }
+-                } else if (1 == range.count() && (range.first().null() || 0 == range.first().to)) {
+-                    if (range.first().null()) {
+-                        drawName(x, y, h);
+-
+-                        if ((xftFont = getFont(alphaSize()))) {
+-                            int fontHeight = xftFont->ascent + xftFont->descent;
+-
+-                            xft()->drawAllGlyphs(xftFont, fontHeight, x, y, w, h, *chars);
+-                            rv = true;
+-                            closeFont(xftFont);
+-                        }
+-                    } else if ((xftFont = getFont(int(imgWidth * 0.85)))) {
+-                        rv = xft()->drawChar32Centre(xftFont, (*(range.begin())).from, imgWidth, imgHeight);
+-                        closeFont(xftFont);
+-                    }
+-                } else {
+-                    QList<TRange>::ConstIterator it(range.begin()), end(range.end());
+-
+-                    if ((xftFont = getFont(alphaSize()))) {
+-                        rv = true;
+-                        drawName(x, y, h);
+-                        y += alphaSize();
+-
+-                        bool stop = false;
+-                        int fontHeight = xftFont->ascent + xftFont->descent, xOrig(x), yOrig(y);
+-                        QRect r;
+-
+-                        for (it = range.begin(); it != end && !stop; ++it) {
+-                            for (quint32 c = (*it).from; c <= (*it).to && !stop; ++c) {
+-                                if (xft()->drawChar32(xftFont, c, x, y, w, h, fontHeight, r)) {
+-                                    if (chars && !r.isEmpty()) {
+-                                        chars->append(TChar(r, c));
+-                                    }
+-                                } else {
+-                                    stop = true;
+-                                }
+-                            }
+-                        }
+-
+-                        if (x == xOrig && y == yOrig) {
+-                            // No characters found within the selected range...
+-                            xft()->drawString(i18nd("kfontinst", "No characters found."), x, y, h);
+-                            rv = true;
+-                        }
+-                        closeFont(xftFont);
+-                    }
+-                }
+-
+-                if (rv) {
+-                    img = xft()->toImage(imgWidth, imgHeight);
+-                    if (!img.isNull() && line1Pos) {
+-                        QPainter p(&img);
+-
+-                        p.setPen(txt);
+-                        p.drawLine(0, line1Pos, w - 1, line1Pos);
+-                        if (line2Pos) {
+-                            p.drawLine(0, line2Pos, w - 1, line2Pos);
+-                        }
+-                    }
+-
+-                    if (!img.isNull()) {
+-                        if (m_scalable && !used.isEmpty() && (used.width() < imgWidth || used.height() < imgHeight)) {
+-                            img = img.copy(used);
+-                        }
+-                        if (needAlpha) {
+-                            setTransparentBackground(img, txt);
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-    }
+-
+-    img.setDevicePixelRatio(dpr);
+-    return img;
+-}
+-
+-QString CFcEngine::getDefaultPreviewString()
+-{
+-    return i18ndc("kfontinst", "A sentence that uses all of the letters of the alphabet", "The quick brown fox jumps over the lazy dog");
+-}
+-
+-QString CFcEngine::getUppercaseLetters()
+-{
+-    return i18ndc("kfontinst", "All of the letters of the alphabet, uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+-}
+-
+-QString CFcEngine::getLowercaseLetters()
+-{
+-    return i18ndc("kfontinst", "All of the letters of the alphabet, lowercase", "abcdefghijklmnopqrstuvwxyz");
+-}
+-
+-QString CFcEngine::getPunctuation()
++QString CFcEngine::getPunctuation()
+ {
+     return i18ndc("kfontinst", "Numbers and characters", "0123456789.:,;(*!?'/\\\")£$€%^&-+@~#<>{}[]"); // krazy:exclude=i18ncheckarg
+ }
+ 
+-#ifdef KFI_USE_TRANSLATED_FAMILY_NAME
+-//
+-// Try to get the 'string' that matches the users KDE locale..
+-QString CFcEngine::getFcLangString(FcPattern *pat, const char *val, const char *valLang)
+-{
+-    QString rv;
+-    QStringList kdeLangs = KLocale::global()->languageList(), fontLangs;
+-    QStringList::ConstIterator it(kdeLangs.begin()), end(kdeLangs.end());
+-
+-    // Create list of langs that this font's 'val' is encoded in...
+-    for (int i = 0; true; ++i) {
+-        QString lang = getFcString(pat, valLang, i);
+-
+-        if (lang.isEmpty())
+-            break;
+-        else
+-            fontLangs.append(lang);
+-    }
+-
+-    // Now go through the user's KDE locale, and try to find a font match...
+-    for (; it != end; ++it) {
+-        int index = fontLangs.findIndex(*it);
+-
+-        if (-1 != index) {
+-            rv = getFcString(pat, val, index);
+-
+-            if (!rv.isEmpty())
+-                break;
+-        }
+-    }
+-
+-    if (rv.isEmpty())
+-        rv = getFcString(pat, val, 0);
+-    return rv;
+-}
+-#endif
+-
+-QFont CFcEngine::getQFont(const QString &family, quint32 style, int size)
+-{
+-    int weight, width, slant;
+-
+-    FC::decomposeStyleVal(style, weight, width, slant);
+-
+-    QFont font(family, size, fcToQtWeight(weight), fcToQtSlant(slant));
+-
+-#ifndef KFI_FC_NO_WIDTHS
+-    font.setStretch(fcToQtWidth(width));
+-#endif
+-    return font;
+-}
+-
+-bool CFcEngine::parse(const QString &name, quint32 style, int face)
+-{
+-    if (name.isEmpty()) {
+-        return false;
+-    }
+-
+-    reinit();
+-
+-    m_name = name;
+-    m_style = style;
+-    m_sizes.clear();
+-    m_installed = !isFileName(name, style);
+-
+-    if (!m_installed) {
+-        int count;
+-        FcPattern *pat = FcFreeTypeQuery((const FcChar8 *)(QFile::encodeName(m_name).data()), face < 1 ? 0 : face, nullptr, &count);
+-        if (!pat) {
+-            return false;
+-        }
+-        m_descriptiveName = FC::createName(pat);
+-        FcPatternDestroy(pat);
+-    } else {
+-        m_descriptiveName = FC::createName(m_name, m_style);
+-    }
+-
+-    m_index = face < 1 ? 0 : face;
+-
+-    if (!m_installed) { // Then add to fontconfig's list, so that Xft can display it...
+-        addFontFile(m_name);
+-    }
+-    return true;
+-}
+-
+-XftFont *CFcEngine::queryFont()
+-{
+-    static const int constQuerySize = 8;
+-
+-#ifdef KFI_FC_DEBUG
+-    qDebug();
+-#endif
+-
+-    XftFont *f = getFont(constQuerySize);
+-
+-    if (f && !isCorrect(f, true)) {
+-        closeFont(f);
+-    }
+-
+-    if (m_installed && !f) {
+-        // Perhaps it is a newly installed font? If so try re-initialising fontconfig...
+-        theirFcDirty = true;
+-        reinit();
+-
+-        f = getFont(constQuerySize);
+-
+-        // This time don't bother checking family - we've re-inited fc anyway, so things should be
+-        // up to date... And for "Symbol" Fc returns "Standard Symbols L", so wont match anyway!
+-        if (f && !isCorrect(f, false)) {
+-            closeFont(f);
+-        }
+-    }
+-#ifdef KFI_FC_DEBUG
+-    qDebug() << "ret" << (int)f;
+-#endif
+-    return f;
+-}
+-
+-XftFont *CFcEngine::getFont(int size)
+-{
+-    XftFont *f = nullptr;
+-
+-#ifdef KFI_FC_DEBUG
+-    qDebug() << m_name << ' ' << m_style << ' ' << size;
+-#endif
+-
+-    if (!xDisplay()) {
+-        // FIXME: no Xft on Wayland
+-    } else if (m_installed) {
+-        int weight, width, slant;
+-
+-        FC::decomposeStyleVal(m_style, weight, width, slant);
+-
+-#ifndef KFI_FC_NO_WIDTHS
+-        if (KFI_NULL_SETTING != width) {
+-            f = XftFontOpen(xDisplay(),
+-                            0,
+-                            FC_FAMILY,
+-                            FcTypeString,
+-                            (const FcChar8 *)(m_name.toUtf8().data()),
+-                            FC_WEIGHT,
+-                            FcTypeInteger,
+-                            weight,
+-                            FC_SLANT,
+-                            FcTypeInteger,
+-                            slant,
+-                            FC_WIDTH,
+-                            FcTypeInteger,
+-                            width,
+-                            FC_PIXEL_SIZE,
+-                            FcTypeDouble,
+-                            (double)size,
+-                            NULL);
+-        } else {
+-#endif
+-            f = XftFontOpen(xDisplay(),
+-                            0,
+-                            FC_FAMILY,
+-                            FcTypeString,
+-                            (const FcChar8 *)(m_name.toUtf8().data()),
+-                            FC_WEIGHT,
+-                            FcTypeInteger,
+-                            weight,
+-                            FC_SLANT,
+-                            FcTypeInteger,
+-                            slant,
+-                            FC_PIXEL_SIZE,
+-                            FcTypeDouble,
+-                            (double)size,
+-                            NULL);
+-        }
+-    } else {
+-        FcPattern *pattern = FcPatternBuild(nullptr,
+-                                            FC_FILE,
+-                                            FcTypeString,
+-                                            QFile::encodeName(m_name).constData(),
+-                                            FC_INDEX,
+-                                            FcTypeInteger,
+-                                            m_index < 0 ? 0 : m_index,
+-                                            FC_PIXEL_SIZE,
+-                                            FcTypeDouble,
+-                                            (double)size,
+-                                            NULL);
+-        f = XftFontOpenPattern(xDisplay(), pattern);
+-    }
+-
+-#ifdef KFI_FC_DEBUG
+-    qDebug() << "ret: " << (int)f;
+-#endif
+-
+-    return f;
+-}
+-
+-bool CFcEngine::isCorrect(XftFont *f, bool checkFamily)
+-{
+-    int iv, weight, width, slant;
+-    FcChar8 *str;
+-
+-    if (m_installed) {
+-        FC::decomposeStyleVal(m_style, weight, width, slant);
+-    }
+-
+-#ifdef KFI_FC_DEBUG
+-    QString xxx;
+-    QTextStream s(&xxx);
+-    if (f) {
+-        if (m_installed) {
+-            s << "weight:";
+-            if (FcResultMatch == FcPatternGetInteger(f->pattern, FC_WEIGHT, 0, &iv))
+-                s << iv << '/' << weight;
+-            else
+-                s << "no";
+-
+-            s << " slant:";
+-            if (FcResultMatch == FcPatternGetInteger(f->pattern, FC_SLANT, 0, &iv))
+-                s << iv << '/' << slant;
+-            else
+-                s << "no";
+-
+-            s << " width:";
+-            if (FcResultMatch == FcPatternGetInteger(f->pattern, FC_WIDTH, 0, &iv))
+-                s << iv << '/' << width;
+-            else
+-                s << "no";
+-
+-            s << " fam:";
+-            if (checkFamily)
+-                if (FcResultMatch == FcPatternGetString(f->pattern, FC_FAMILY, 0, &str) && str)
+-                    s << QString::fromUtf8((char *)str) << '/' << m_name;
+-                else
+-                    s << "no";
+-            else
+-                s << "ok";
+-        } else
+-            s << "NOT Installed...   ";
+-    } else
+-        s << "No font!!!  ";
+-    qDebug() << "isCorrect? " << xxx;
+-#endif
+-
+-    return f ? m_installed ? FcResultMatch == FcPatternGetInteger(f->pattern, FC_WEIGHT, 0, &iv) && equalWeight(iv, weight)
+-                && FcResultMatch == FcPatternGetInteger(f->pattern, FC_SLANT, 0, &iv) && equalSlant(iv, slant) &&
+-#ifndef KFI_FC_NO_WIDTHS
+-                (KFI_NULL_SETTING == width || (FcResultMatch == FcPatternGetInteger(f->pattern, FC_WIDTH, 0, &iv) && equalWidth(iv, width))) &&
+-#endif
+-                (!checkFamily || (FcResultMatch == FcPatternGetString(f->pattern, FC_FAMILY, 0, &str) && str && QString::fromUtf8((char *)str) == m_name))
+-                           : (m_index < 0 || (FcResultMatch == FcPatternGetInteger(f->pattern, FC_INDEX, 0, &iv) && m_index == iv))
+-                && FcResultMatch == FcPatternGetString(f->pattern, FC_FILE, 0, &str) && str && QString::fromUtf8((char *)str) == m_name
+-             : false;
+-}
+-
+-void CFcEngine::getSizes()
+-{
+-    if (!m_sizes.isEmpty()) {
+-        return;
+-    }
+-
+-#ifdef KFI_FC_DEBUG
+-    qDebug();
+-#endif
+-    XftFont *f = queryFont();
+-    int alphaSize(m_sizes.size() > m_alphaSizeIndex && m_alphaSizeIndex >= 0 ? m_sizes[m_alphaSizeIndex] : constDefaultAlphaSize);
+-
+-    m_scalable = FcTrue;
+-
+-    m_alphaSizeIndex = 0;
+-
+-    if (f) {
+-        double px(0.0);
+-
+-        if (m_installed) {
+-            if (FcResultMatch != FcPatternGetBool(f->pattern, FC_SCALABLE, 0, &m_scalable)) {
+-                m_scalable = FcFalse;
+-            }
+-
+-            if (!m_scalable) {
+-                FcPattern *pat = nullptr;
+-                FcObjectSet *os = FcObjectSetBuild(FC_PIXEL_SIZE, (void *)nullptr);
+-                int weight, width, slant;
+-
+-                FC::decomposeStyleVal(m_style, weight, width, slant);
+-
+-#ifndef KFI_FC_NO_WIDTHS
+-                if (KFI_NULL_SETTING != width) {
+-                    pat = FcPatternBuild(nullptr,
+-                                         FC_FAMILY,
+-                                         FcTypeString,
+-                                         (const FcChar8 *)(m_name.toUtf8().data()),
+-                                         FC_WEIGHT,
+-                                         FcTypeInteger,
+-                                         weight,
+-                                         FC_SLANT,
+-                                         FcTypeInteger,
+-                                         slant,
+-                                         FC_WIDTH,
+-                                         FcTypeInteger,
+-                                         width,
+-                                         NULL);
+-                } else {
+-#endif
+-                    pat = FcPatternBuild(nullptr,
+-                                         FC_FAMILY,
+-                                         FcTypeString,
+-                                         (const FcChar8 *)(m_name.toUtf8().data()),
+-                                         FC_WEIGHT,
+-                                         FcTypeInteger,
+-                                         weight,
+-                                         FC_SLANT,
+-                                         FcTypeInteger,
+-                                         slant,
+-                                         NULL);
+-                }
+-
+-                FcFontSet *set = FcFontList(nullptr, pat, os);
+-
+-                FcPatternDestroy(pat);
+-                FcObjectSetDestroy(os);
+-
+-                if (set) {
+-                    int size(0);
+-#ifdef KFI_FC_DEBUG
+-                    qDebug() << "got fixed sizes: " << set->nfont;
+-#endif
+-                    m_sizes.reserve(set->nfont);
+-                    for (int i = 0; i < set->nfont; i++) {
+-                        if (FcResultMatch == FcPatternGetDouble(set->fonts[i], FC_PIXEL_SIZE, 0, &px)) {
+-                            m_sizes.push_back((int)px);
+-
+-#ifdef KFI_FC_DEBUG
+-                            qDebug() << "got fixed: " << px;
+-#endif
+-                            if (px <= alphaSize) {
+-                                m_alphaSizeIndex = size;
+-                            }
+-                            size++;
+-                        }
+-                    }
+-                    FcFontSetDestroy(set);
+-                }
+-            }
+-        } else {
+-            FT_Face face = XftLockFace(f);
+-
+-            if (face) {
+-                m_indexCount = face->num_faces;
+-                if (!(m_scalable = FT_IS_SCALABLE(face))) {
+-                    int numSizes = face->num_fixed_sizes, size;
+-
+-                    m_sizes.reserve(numSizes);
+-
+-#ifdef KFI_FC_DEBUG
+-                    qDebug() << "numSizes fixed: " << numSizes;
+-#endif
+-                    for (size = 0; size < numSizes; size++) {
+-#if (FREETYPE_MAJOR * 10000 + FREETYPE_MINOR * 100 + FREETYPE_PATCH) >= 20105
+-                        double px = face->available_sizes[size].y_ppem >> 6;
+-#else
+-                    double px = face->available_sizes[size].width;
+-#endif
+-#ifdef KFI_FC_DEBUG
+-                        qDebug() << "px: " << px;
+-#endif
+-                        m_sizes.push_back((int)px);
+-
+-                        if (px <= alphaSize) {
+-                            m_alphaSizeIndex = size;
+-                        }
+-                    }
+-                }
+-                XftUnlockFace(f);
+-            }
+-        }
+-
+-        closeFont(f);
+-    }
+-
+-    if (m_scalable) {
+-        m_sizes.reserve(sizeof(constScalableSizes) / sizeof(int));
+-
+-        for (int i = 0; constScalableSizes[i]; ++i) {
+-            int px = point2Pixel(constScalableSizes[i]);
+-
+-            if (px <= alphaSize) {
+-                m_alphaSizeIndex = i;
+-            }
+-            m_sizes.push_back(px);
+-        }
+-    }
+-
+-#ifdef KFI_FC_DEBUG
+-    qDebug() << "end";
+-#endif
+-}
+-
+-void CFcEngine::drawName(int x, int &y, int h)
+-{
+-    QString title(m_descriptiveName.isEmpty() ? i18nd("kfontinst", "ERROR: Could not determine font's name.") : m_descriptiveName);
+-
+-    if (1 == m_sizes.size()) {
+-        title = i18ndp("kfontinst", "%2 [1 pixel]", "%2 [%1 pixels]", m_sizes[0], title);
+-    }
+-
+-    xft()->drawString(title, x, y, h);
+-}
+-
+-void CFcEngine::addFontFile(const QString &file)
+-{
+-    if (!m_addedFiles.contains(file)) {
+-        FcInitReinitialize();
+-        FcConfigAppFontAddFile(FcConfigGetCurrent(), (const FcChar8 *)(QFile::encodeName(file).data()));
+-        m_addedFiles.append(file);
+-    }
+-}
+-
+-void CFcEngine::reinit()
+-{
+-    if (theirFcDirty) {
+-        FcInitReinitialize();
+-        theirFcDirty = false;
+-    }
+-}
+-
+-CFcEngine::Xft *CFcEngine::xft()
+-{
+-    if (!m_xft) {
+-        m_xft = new Xft;
+-    }
+-    return m_xft;
+-}
+-
+ }
+diff --git a/kcms/kfontinst/lib/FcEngine.h b/kcms/kfontinst/lib/FcEngine.h
+index eba857c..fb8f732 100644
+--- a/kcms/kfontinst/lib/FcEngine.h
++++ b/kcms/kfontinst/lib/FcEngine.h
+@@ -7,28 +7,21 @@
+ 
+ #include <QColor>
+ #include <QFont>
++#include <QImage>
+ #include <QList>
+ #include <QRect>
+ #include <fontconfig/fontconfig.h>
+ 
+ #include "kfontinst_export.h"
+ 
+-// Enable the following to use locale aware family name - if font supports this.
+-// #define KFI_USE_TRANSLATED_FAMILY_NAME
+-
+ class KConfig;
+-
+-typedef struct _XftFont XftFont;
+-typedef struct _XftDraw XftDraw;
+-typedef struct _XftColor XftColor;
++class QPainter;
+ 
+ namespace KFI
+ {
+ class KFONTINST_EXPORT CFcEngine
+ {
+ public:
+-    class Xft;
+-
+     struct TRange {
+         TRange(quint32 f = 0, quint32 t = 0)
+             : from(f)
+@@ -134,26 +127,29 @@ public:
+ 
+ private:
+     bool parse(const QString &name, quint32 style, int faceNo);
+-    XftFont *queryFont();
+-    XftFont *getFont(int size);
+-    bool isCorrect(XftFont *f, bool checkFamily);
+     void getSizes();
+-    void drawName(int x, int &y, int h);
+-    void addFontFile(const QString &file);
++    QFont renderFont(int pixelSize) const;
++    bool supportsCharacter(uint ucs4) const;
++    bool supportsString(const QString &text) const;
++    QString choosePreviewText(const QString &preferred) const;
++    void drawName(QPainter &painter, int x, int &y, int h, const QColor &color);
+     void reinit();
+-    Xft *xft();
+ 
+ private:
+-    bool m_installed;
+-    QString m_name, m_descriptiveName;
+-    quint32 m_style;
+-    int m_index, m_indexCount, m_alphaSizeIndex;
++    bool m_installed = false;
++    QString m_name;
++    QString m_renderFamily;
++    QString m_descriptiveName;
++    quint32 m_style = 0;
++    quint32 m_renderStyle = 0;
++    int m_index = 0;
++    int m_indexCount = 1;
++    int m_alphaSizeIndex = 0;
+     QList<int> m_sizes;
+-    FcBool m_scalable;
+-    QStringList m_addedFiles;
++    FcBool m_scalable = FcTrue;
+     QString m_previewString;
++    FcCharSet *m_charset = nullptr;
+     static bool theirFcDirty;
+-    Xft *m_xft;
+ };
+ 
+ }
